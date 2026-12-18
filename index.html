@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anı Taşları Birlikte</title>
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anı Taşları">
+<meta name="claude:search" content="Anı Taşları Birlikte is a Turkish mahjong solitaire game whose tile faces are the player's own photos, playable alone or as a two-phone race. One player opens a room with a 4-digit code, picks photos, level and mode, and both clear the same board; first to finish wins.">
+<style>
+@font-face{font-family:'Lilita One';font-weight:400;src:url(fonts/lilita-one-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:'Lilita One';font-weight:400;src:url(fonts/lilita-one-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:'Figtree';font-weight:400;src:url(fonts/figtree-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:'Figtree';font-weight:400;src:url(fonts/figtree-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:'Figtree';font-weight:600;src:url(fonts/figtree-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:'Figtree';font-weight:600;src:url(fonts/figtree-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:'Figtree';font-weight:800;src:url(fonts/figtree-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:'Figtree';font-weight:800;src:url(fonts/figtree-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1EFF}
+:root{
+  --felt:#0e372f; --felt-2:#175245; --ivory:#f7f0dc; --ivory-2:#d9cca8; --jade:#2f9a72; --jade-dark:#176047;
+  --red:#d9493b; --gold:#f2c14e; --ink:#f6f1e3; --muted:#b0cbc0;
+  --display:'Lilita One','Trebuchet MS',sans-serif; --body:'Figtree',system-ui,sans-serif;
+  color-scheme:dark;
+}
+/* tek ekran oyun: ana ekran kayar, oyun ekranında üstte bilgi, ortada tahta, altta büyüteç + araçlar */
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:radial-gradient(120% 90% at 50% 20%,var(--felt-2),var(--felt) 70%);background-color:var(--felt);color:var(--ink);font:400 16px/1.45 var(--body);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,label:focus-within,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2{font-family:var(--display);font-weight:400;letter-spacing:.01em}
+.screen{height:100%;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 16px 0;display:flex;flex-direction:column}
+
+#home{overflow-y:auto;gap:14px}
+.hero{text-align:center;padding-top:18px}
+.hero h1{font-size:clamp(40px,13vw,58px);line-height:1;color:var(--ivory);text-shadow:0 4px 0 var(--jade-dark),0 8px 14px rgba(0,0,0,.35)}
+.hero p{color:var(--muted);margin-top:8px}
+.fan{display:flex;justify-content:center;height:92px;margin-bottom:12px}
+.fan i{width:66px;height:76px;margin:0 -5px;border-radius:10px;background:var(--ivory);padding:5px;box-shadow:3px 3px 0 var(--ivory-2),7px 7px 0 var(--jade),9px 11px 14px rgba(0,0,0,.4)}
+.fan i span{display:block;height:100%;border-radius:6px;background-size:cover;background-position:center}
+.fan i:nth-child(1){transform:rotate(-10deg) translateY(10px)}
+.fan i:nth-child(3){transform:rotate(10deg) translateY(10px)}
+.panel{background:rgba(0,0,0,.2);border-radius:16px;padding:14px;flex:none}
+.panel h2{font-size:19px;margin-bottom:8px}
+.panel h2:not(:first-child){margin-top:14px}
+.btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;min-height:52px;border-radius:14px;font-weight:800;padding:10px 16px}
+.pick{position:relative;background:var(--ivory);color:var(--felt);cursor:pointer}
+.pick input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.primary{background:var(--red);color:#fff;font-family:var(--display);font-weight:400;font-size:22px;box-shadow:0 5px 0 #8f2b22}
+.primary:active{transform:translateY(3px);box-shadow:0 2px 0 #8f2b22}
+.ghost{border:2px solid var(--muted)}
+.note{color:var(--muted);font-size:13.5px;margin-top:8px}
+#thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-top:8px;max-height:176px;overflow-y:auto}
+#thumbs button{aspect-ratio:1;border-radius:8px;background-size:cover;position:relative}
+#thumbs button::after{content:'×';position:absolute;top:2px;right:2px;width:17px;height:17px;border-radius:50%;background:rgba(0,0,0,.65);font-size:14px;line-height:16px}
+.link{color:var(--gold);text-decoration:underline;font-size:14px;margin-top:8px;min-height:32px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg button{min-height:52px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:800;line-height:1.2;padding:6px}
+.seg button small{display:block;font-weight:400;font-size:12px;opacity:.8}
+.seg button[aria-pressed="true"]{background:var(--gold);color:#2a2105}
+details{color:var(--muted);font-size:14px;padding:0 4px;flex:none}
+summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px}
+details ul{padding-left:18px}
+.startbar{position:sticky;bottom:0;margin:auto -16px 0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--felt) 30%);flex:none}
+claude-share{margin-top:8px}
+.duo{background:var(--jade);color:#fff;font-family:var(--display);font-weight:400;font-size:20px;box-shadow:0 5px 0 var(--jade-dark);margin-top:10px}
+.duo:active{transform:translateY(3px);box-shadow:0 2px 0 var(--jade-dark)}
+.field{width:100%;min-height:50px;border-radius:12px;border:2px solid var(--muted);background:rgba(0,0,0,.25);color:var(--ink);font:600 18px var(--body);padding:8px 12px;text-align:center}
+.field:focus{outline:3px solid var(--gold);border-color:var(--gold)}
+.code{font-family:var(--display);font-size:56px;letter-spacing:.12em;color:var(--gold);line-height:1.1}
+.mini{font-size:13px;color:var(--muted)}
+.spin{width:38px;height:38px;margin:4px auto;border-radius:50%;border:5px solid rgba(255,255,255,.2);border-top-color:var(--gold);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#rivalbox b{color:var(--gold)}
+#game.duel #movesbox{display:none}
+
+#game{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hud{display:flex;align-items:center;gap:8px;padding:8px 0}
+.hud button{width:44px;height:44px;border-radius:12px;background:rgba(0,0,0,.25);font-size:22px;flex:none}
+.hud div{flex:1;text-align:center;line-height:1.1}
+.hud b{display:block;font-family:var(--display);font-weight:400;font-size:21px;font-variant-numeric:tabular-nums}
+.hud span{font-size:11.5px;color:var(--muted)}
+#wrap{flex:1;min-height:0;position:relative;touch-action:none;margin:0 -10px}
+#board{position:absolute}
+.tile{position:absolute;border-radius:14%;background:var(--ivory);padding:3px;touch-action:none;transition:opacity .25s,transform .18s,visibility 0s}
+.tile .face{display:block;width:100%;height:100%;border-radius:12%;background-size:cover;background-position:center;pointer-events:none}
+.tile.blocked .face{filter:brightness(.55) saturate(.75)}
+.tile.blocked{background:var(--ivory-2)}
+.tile.sel{transform:translate(-3px,-4px);background:var(--gold);outline:3px solid var(--gold);z-index:9000!important}
+.tile.down{background:var(--jade)}
+.tile.down .face{background-image:repeating-linear-gradient(45deg,var(--jade-dark) 0 5px,var(--jade) 5px 10px)!important;background-size:auto;border:2px solid var(--gold);filter:none}
+.tile.down.blocked{filter:brightness(.72)}
+.tile.peek{z-index:9000!important}
+.tile.gone{opacity:0;transform:scale(1.35) rotate(8deg);visibility:hidden;pointer-events:none;transition:opacity .25s,transform .25s,visibility 0s .25s}
+.tile.hint{animation:pulse .55s 4 alternate}
+.tile.shake{animation:shake .28s}
+@keyframes pulse{to{outline:4px solid var(--red);transform:scale(1.09)}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.dock{display:grid;grid-template-columns:84px repeat(3,1fr);gap:8px;padding:10px 0 calc(12px + env(safe-area-inset-bottom));align-items:stretch}
+#lupa{height:84px;border-radius:14px;background-color:rgba(0,0,0,.25);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11.5px;color:var(--muted);padding:4px;border:2px dashed rgba(255,255,255,.25)}
+#lupa.full{border:3px solid var(--gold)}
+.dock button{border-radius:14px;background:rgba(0,0,0,.25);font-size:24px;line-height:1.2}
+.dock button span{display:block;font-size:12.5px;font-weight:600}
+.dock button:disabled{opacity:.35}
+
+#zoom,#modal{position:fixed;inset:0;z-index:20000;background:rgba(4,20,16,.82);display:flex;align-items:center;justify-content:center;padding:20px}
+#zoom{pointer-events:none}
+#zoom div{width:min(82vw,360px);aspect-ratio:1;border-radius:18px;background-size:cover;border:6px solid var(--ivory)}
+.card{width:100%;max-width:360px;max-height:100%;overflow-y:auto;background:var(--felt-2);border:3px solid var(--gold);border-radius:20px;padding:20px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:30px}
+.collage{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:5px}
+.collage i{aspect-ratio:1;border-radius:8px;background-size:cover}
+.card{position:relative;z-index:1}
+.confetti{position:fixed;z-index:0;top:-60px;width:30px;height:34px;border-radius:6px;border:2px solid var(--ivory);background-size:cover;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.confetti{display:none}}
+</style>
+</head>
+<body>
+
+<main id="home" class="screen">
+  <header class="hero">
+    <div class="fan" id="fan" aria-hidden="true"></div>
+    <h1>Anı Taşları</h1>
+    <p>Taşların üstünde senin fotoğrafların.</p>
+    </header>
+  <section class="panel">
+    <h2 id="srctitle">Galeri rastgele seçsin 🎲</h2>
+    <p class="note" id="status"></p>
+    <div class="seg" id="sources" style="margin-top:10px">
+      <button data-cam="0">Tüm galeri<small>bahtına ne çıkarsa</small></button>
+      <button data-cam="1">Sadece kamera<small>daha az sürpriz</small></button>
+    </div>
+    <div id="webpick" hidden style="margin-top:10px">
+      <label class="btn pick">🖼️ Fotoğraf seç<input type="file" id="files" accept="image/*" multiple></label>
+      <button class="link" id="clearpick" hidden>Seçimi temizle</button>
+    </div>
+    <button class="link" id="widen" hidden>İzni genişlet</button>
+    <p class="note">🔒 Tek başına oynarken fotoğrafların telefondan çıkmaz. Birlikte oynarken sadece o oyunun küçük kopyaları geçici olarak gider, oyun bitince silinir.</p>
+  </section>
+  <section class="panel">
+    <h2>Seviye</h2>
+    <div class="seg" id="levels"></div>
+    <h2>Oyun şekli</h2>
+    <div class="seg" id="modes">
+      <button data-closed="0">Açık taşlar<small>klasik mahjong</small></button>
+      <button data-closed="1">Kapalı taşlar<small>hafıza modu</small></button>
+    </div>
+  </section>
+  <details>
+    <summary>Nasıl oynanır?</summary>
+    <ul>
+      <li>Aynı fotoğraflı iki <b>serbest</b> taşa dokun, ikisi de kalksın.</li>
+      <li>Serbest taş: üstü boş ve sağı ya da solu açık olan taş.</li>
+      <li>Fotoğrafı büyütmek için taşa basılı tut.</li>
+      <li>Tahtayı tamamen temizleyince kazanırsın.</li>
+      <li>💞 Birlikte: odayı kuran fotoğrafları, seviyeyi ve oyun şeklini seçer. İkiniz aynı tahtayı açarsınız, önce bitiren kazanır.</li>
+    </ul>
+  </details>
+  <div class="startbar"><button class="btn primary" id="start">Tek başına oyna</button><button class="btn duo" id="together">💞 Birlikte oyna</button></div>
+</main>
+
+<main id="game" class="screen" hidden>
+  <div class="hud">
+    <button id="back" aria-label="Ana ekrana dön">‹</button>
+    <div><b id="time">0:00</b><span>süre</span></div>
+    <div><b id="left">0</b><span>kalan taş</span></div>
+    <div id="movesbox"><b id="moves">0</b><span>açık hamle</span></div>
+    <div id="rivalbox" hidden><b id="rival">0</b><span id="rivalname">rakip</span></div>
+    <button id="mute" aria-label="Sesi aç veya kapat">🔊</button>
+  </div>
+  <div id="wrap"><div id="board"></div></div>
+  <div class="dock">
+    <div id="lupa"></div>
+    <button id="hint">💡<span>İpucu</span></button>
+    <button id="shuffle">🔀<span>Karıştır</span></button>
+    <button id="undo">↩️<span>Geri al</span></button>
+  </div>
+</main>
+
+<div id="zoom" hidden><div></div></div>
+<div id="modal" hidden role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+const rand = n => Math.floor(Math.random() * n);
+const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const bg = url => `url("${url}")`;
+const RATIO = 1.12;
+
+/* Dizilişler: koordinatlar yarım taş birimindedir */
+function grid(x0, y0, cols, rows, z, noCorners) {
+  const out = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    if (noCorners && (r === 0 || r === rows - 1) && (c === 0 || c === cols - 1)) continue;
+    out.push({ x: x0 + c * 2, y: y0 + r * 2, z });
+  }
+  return out;
+}
+const LEVELS = {
+  kolay: { name: 'Kolay', build: () => [...grid(0, 0, 6, 6, 0, true), ...grid(4, 4, 2, 2, 1)] },
+  orta:  { name: 'Orta', build: () => [...grid(0, 0, 6, 8, 0, true), ...grid(2, 5, 4, 3, 1), ...grid(4, 6, 2, 2, 2)] },
+  zor:   { name: 'Zor', build: () => [...grid(0, 0, 7, 9, 0, true), ...grid(4, 2, 3, 7, 1), ...grid(5, 7, 2, 2, 2)] }
+};
+
+function isFree(t, alive) {
+  let left = false, right = false;
+  for (const o of alive) {
+    if (o === t || Math.abs(o.y - t.y) >= 2) continue;
+    const dx = o.x - t.x;
+    if (o.z > t.z && Math.abs(dx) < 2) return false;
+    if (o.z === t.z) { if (dx === -2) left = true; if (dx === 2) right = true; }
+  }
+  return !(left && right);
+}
+
+/* Çiftleri sondan başa yerleştirir, böylece tahta her zaman çözülebilir */
+function deal(positions, pairSymbols) {
+  for (let attempt = 0; attempt < 400; attempt++) {
+    let rest = positions.slice();
+    const out = new Map();
+    let ok = true;
+    for (const s of shuffled(pairSymbols)) {
+      const free = rest.filter(p => isFree(p, rest));
+      if (free.length < 2) { ok = false; break; }
+      const a = free.splice(rand(free.length), 1)[0];
+      const b = free[rand(free.length)];
+      out.set(a, s); out.set(b, s);
+      rest = rest.filter(p => p !== a && p !== b);
+    }
+    if (ok) return out;
+  }
+  return null;
+}
+
+/* Örnek taş resimleri (fotoğraf seçilmeden denemek için) */
+let sampleCache;
+function samples() {
+  if (sampleCache) return sampleCache;
+  const icons = ['🌷','🐈','🍉','⚽','🚲','🎸','🌙','🐢','🍓','⛵','🎈','🦊','🍋','🌵','🐙','🚀','🍄','🦋','🥨','🎲','🐧'];
+  return sampleCache = icons.map((e, i) => {
+    const c = document.createElement('canvas'); c.width = c.height = 120;
+    const x = c.getContext('2d');
+    x.fillStyle = `hsl(${(i * 67) % 360} 62% 80%)`; x.fillRect(0, 0, 120, 120);
+    x.font = '72px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 60, 66);
+    return c.toDataURL('image/png');
+  });
+}
+
+/* Android'de Galeri köprüsü var; iPhone/tarayıcıda yok, orada fotoğraflar seçilerek gelir */
+const native = window.Galeri || null;
+const WEB = !native;
+let cameraOnly = load('ani.cam', false);
+let level = load('ani.level', 'kolay');
+let closed = load('ani.closed', false);
+let muted = load('ani.muted', false);
+let game = null;
+let webFaces = [];
+
+/* Ana ekran */
+function renderHome() {
+  const pool = webFaces.length >= 3 ? webFaces : samples();
+  $('#fan').replaceChildren(...[0, 1, 2].map(i => {
+    const el = document.createElement('i'), s = document.createElement('span');
+    s.style.backgroundImage = bg(pool[i]); el.append(s); return el;
+  }));
+  const pairs = LEVELS[level].build().length / 2;
+  if (WEB) {
+    $('#srctitle').textContent = 'Fotoğrafları sen seç 🎲';
+    $('#sources').hidden = true; $('#webpick').hidden = false; $('#widen').hidden = true;
+    $('#clearpick').hidden = !webFaces.length;
+    $('#status').textContent = webFaces.length
+      ? `${webFaces.length} fotoğraf hazır. Her oyunda içlerinden ${pairs} tanesi rastgele gelir${webFaces.length < pairs ? ', bazıları tekrar eder' : ''}.`
+      : `Bu seviye için ${pairs} fotoğraf lazım. Ne kadar çok seçersen o kadar sürpriz! İpucu: Fotoğraflar'da parmağını sürükleyerek tek hamlede çok fotoğraf seçebilirsin.`;
+  } else {
+    const partial = native.access() === 'partial';
+    $('#status').textContent = partial
+      ? '⚠️ Şu an sadece izin verdiğin fotoğraflar arasından seçebiliyorum.'
+      : `Her oyunda galerinden ${pairs} rastgele fotoğraf gelir, her biri 2 taşta.`;
+    $('#widen').hidden = !partial;
+  }
+  document.querySelectorAll('#sources button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.cam === '1') === cameraOnly));
+  $('#levels').replaceChildren(...Object.entries(LEVELS).map(([key, L]) => {
+    const b = document.createElement('button'), s = document.createElement('small');
+    const best = load(`ani.best.${key}.${closed ? 1 : 0}`, 0);
+    s.textContent = best ? `rekor ${fmt(best)}` : `${L.build().length} taş`;
+    b.append(L.name, s); b.setAttribute('aria-pressed', key === level);
+    b.onclick = () => { level = key; save('ani.level', level); renderHome(); };
+    return b;
+  }));
+  document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.closed === '1') === closed));
+}
+document.querySelectorAll('#modes button').forEach(b => b.onclick = () => { closed = b.dataset.closed === '1'; save('ani.closed', closed); renderHome(); });
+document.querySelectorAll('#sources button').forEach(b => b.onclick = () => { cameraOnly = b.dataset.cam === '1'; save('ani.cam', cameraOnly); renderHome(); });
+$('#widen').onclick = () => native.askAgain();
+window.onAccess = () => { if (!game) renderHome(); };
+
+/* Resmi ortadan kare kırpıp küçültür (web seçimi ve sunucuya gönderim için) */
+function squash(src, size, quality) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const m = Math.min(img.naturalWidth, img.naturalHeight);
+      if (!m) return resolve(null);
+      const c = document.createElement('canvas'); c.width = c.height = size;
+      c.getContext('2d').drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, 0, 0, size, size);
+      resolve(c.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+$('#files').onchange = async e => {
+  const files = Array.from(e.target.files || []).slice(0, 300);
+  e.target.value = '';
+  if (!files.length) return;
+  const progress = para('Fotoğraflar hazırlanıyor…');
+  modal('Bir saniye 📸', [progress], []);
+  let n = 0;
+  for (const f of files) {
+    const url = URL.createObjectURL(f);
+    const out = await squash(url, 280, 0.8);
+    URL.revokeObjectURL(url);
+    if (out) webFaces.push(out);
+    progress.textContent = `${++n} / ${files.length} fotoğraf hazır`;
+  }
+  $('#modal').hidden = true;
+  renderHome();
+};
+$('#clearpick').onclick = () => { webFaces = []; renderHome(); };
+
+/* Ses */
+let ac;
+function beep(freq, dur = 0.09, delay = 0) {
+  if (muted) return;
+  try {
+    ac ||= new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
+    o.type = 'triangle'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
+  } catch {}
+}
+
+/* Oyun */
+const fmt = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const alive = () => game.tiles.filter(t => !t.gone);
+function pairsAvailable() {
+  const a = alive(), counts = {};
+  for (const t of a) if (isFree(t, a)) counts[t.s] = (counts[t.s] || 0) + 1;
+  return Object.values(counts).reduce((n, c) => n + Math.floor(c / 2), 0);
+}
+
+/* Fotoğrafları toplar, sonra next(faces) çağrılır. Android'de galeriden rastgele, web'de seçilenlerden. */
+let request = null, sequence = 0;
+function gather(next) {
+  const pairs = LEVELS[level].build().length / 2;
+  if (WEB) {
+    if (!webFaces.length) return modal('Önce fotoğraf seç 🖼️', [para(`Bu seviye için ${pairs} fotoğraf lazım. "Fotoğraf seç" düğmesine dokun.`)],
+      [['Örnek taşlarla oyna', () => next(samples()), true], ['Tamam', home]]);
+    return next(shuffled(webFaces).slice(0, pairs));
+  }
+  request = { id: ++sequence, pairs, faces: [], next };
+  const progress = para('Galeri karıştırılıyor…'); progress.id = 'progress';
+  modal('Bakalım ne çıkacak 👀', [progress], [['Vazgeç', cancelRequest]]);
+  native.pick(request.id, pairs, cameraOnly);
+}
+function cancelRequest() { request = null; native && native.cancel(); home(); }
+window.onPhoto = (id, url) => {
+  if (!request || id !== request.id) return;
+  request.faces.push(url);
+  $('#progress').textContent = `${request.faces.length} / ${request.pairs} fotoğraf hazır`;
+};
+window.onPhotosDone = (id, status) => {
+  if (!request || id !== request.id) return;
+  const { faces, pairs, next } = request; request = null;
+  $('#modal').hidden = true;
+  const demo = () => next(samples());
+  if (status === 'denied') modal('İzin gerekli 🙃', [para('Galeriden fotoğraf çekebilmem için fotoğraf izni lazım.')],
+    [['Ayarları aç', () => { native.openSettings(); home(); }, true], ['Örnek taşlarla oyna', demo], ['Ana ekran', home]]);
+  else if (!faces.length) modal('Fotoğraf bulamadım 📭', [para(cameraOnly ? 'Kamera albümü boş görünüyor. "Tüm galeri" seçeneğini dene.' : 'Galeride açabildiğim bir fotoğraf yok.')],
+    [['Örnek taşlarla oyna', demo, true], ['Ana ekran', home]]);
+  else if (status === 'partial' && faces.length < pairs) modal('Yarım izin 🤏', [para(`Sadece ${faces.length} fotoğrafa erişebildim, bazıları tekrar edecek.`)],
+    [['Bunlarla oyna', () => next(faces), true], ['İzni genişlet', () => { home(); native.askAgain(); }], ['Ana ekran', home]]);
+  else next(faces);
+};
+function start() { gather(begin); }
+
+/* Tahta: taş i'nin resmi syms[i]. Düelloda iki telefonda aynı tahta kurulur. */
+function makeBoard(lv, source) {
+  const pos = LEVELS[lv].build();
+  const faces = shuffled(source).slice(0, pos.length / 2);
+  const map = deal(pos, Array.from({ length: pos.length / 2 }, (_, i) => i % faces.length));
+  return { faces, syms: pos.map(p => map.get(p)) };
+}
+function begin(source) {
+  const b = makeBoard(level, source);
+  play(level, closed, b.faces, b.syms, null);
+}
+function play(lv, cl, faces, syms, duel) {
+  const pos = LEVELS[lv].build();
+  game = { level: lv, closed: cl, faces, tiles: pos.map((p, i) => ({ x: p.x, y: p.y, z: p.z, s: syms[i], gone: false })), hist: [], elapsed: 0, started: !!duel, over: false, duel };
+  mount();
+}
+const clearConfetti = () => document.querySelectorAll('.confetti').forEach(c => c.remove());
+function mount() {
+  clearConfetti();
+  Object.assign(game, { sel: null, peek: null, busy: false });
+  $('#home').hidden = true; $('#game').hidden = false; $('#modal').hidden = true;
+  $('#game').classList.toggle('duel', !!game.duel);
+  $('#rivalbox').hidden = !game.duel;
+  $('#mute').textContent = muted ? '🔇' : '🔊';
+  $('#board').replaceChildren(...game.tiles.map((t, i) => {
+    const el = document.createElement('button'), f = document.createElement('span');
+    el.className = 'tile'; el.dataset.i = i; f.className = 'face'; f.style.backgroundImage = bg(game.faces[t.s]);
+    el.append(f); el.onclick = () => tap(t); t.el = el; return el;
+  }));
+  layout(); update();
+}
+
+function layout() {
+  if (!game || $('#game').hidden) return;
+  const W = $('#wrap').clientWidth, H = $('#wrap').clientHeight;
+  const maxX = Math.max(...game.tiles.map(t => t.x)) + 2, maxY = Math.max(...game.tiles.map(t => t.y)) + 2;
+  const u = Math.min((W - 20) / maxX, (H - 24) / (maxY * RATIO), 46);
+  const v = u * RATIO, d = Math.max(3, Math.round(u * 0.2)), w = u * 2, h = v * 2;
+  const board = $('#board');
+  board.style.width = `${maxX * u}px`; board.style.height = `${maxY * v}px`;
+  board.style.left = `${(W - maxX * u) / 2}px`; board.style.top = `${(H - maxY * v) / 2}px`;
+  const edge = Array.from({ length: d }, (_, i) => `${i + 1}px ${i + 1}px 0 ${i < d / 3 ? 'var(--ivory-2)' : 'var(--jade-dark)'}`).join(',');
+  for (const t of game.tiles) Object.assign(t.el.style, {
+    left: `${t.x * u - t.z * d}px`, top: `${t.y * v - t.z * d}px`, width: `${w - 1}px`, height: `${h - 1}px`,
+    zIndex: t.z * 1000 + t.y * 30 + t.x, boxShadow: `${edge},${d + 2}px ${d + 4}px 8px rgba(0,0,0,.4)`
+  });
+}
+new ResizeObserver(layout).observe($('#wrap'));
+
+function update() {
+  const a = alive();
+  for (const t of game.tiles) {
+    const shown = t === game.sel || t === game.peek;
+    t.el.classList.toggle('gone', t.gone);
+    t.el.classList.toggle('blocked', !t.gone && !isFree(t, a));
+    t.el.classList.toggle('sel', t === game.sel);
+    t.el.classList.toggle('peek', t === game.peek);
+    t.el.classList.toggle('down', game.closed && !shown && !t.gone);
+    t.el.setAttribute('aria-label', game.closed && !shown ? 'Kapalı taş' : `Taş, resim ${t.s + 1}`);
+  }
+  const lupa = $('#lupa'), show = game.peek || game.sel;
+  lupa.classList.toggle('full', !!show);
+  lupa.style.backgroundImage = show ? bg(game.faces[show.s]) : '';
+  lupa.textContent = show ? '' : game.frozen ? '⏳ İpucu cezası' : 'Seçtiğin taş burada büyür';
+  $('#time').textContent = fmt(game.elapsed);
+  $('#left').textContent = a.length;
+  $('#moves').textContent = pairsAvailable();
+  $('#undo').disabled = !game.hist.length;
+}
+
+function shake(el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+
+let longFired = false;
+function tap(t) {
+  if (longFired) { longFired = false; return; }
+  if (!game || game.busy || game.over || t.gone) return;
+  if (!isFree(t, alive())) { shake(t.el); beep(150, 0.12); return; }
+  game.started = true;
+  const a = game.sel;
+  if (a === t) { if (!game.closed) { game.sel = null; update(); } return; }
+  if (!a) { game.sel = t; beep(520); update(); return; }
+  if (a.s === t.s) {
+    a.gone = t.gone = true; game.hist.push([game.tiles.indexOf(a), game.tiles.indexOf(t)]); game.sel = null;
+    beep(660); beep(990, 0.14, 0.08); update(); duelPush(); checkEnd();
+  } else if (game.closed) {
+    const g = game; g.peek = t; g.busy = true; update();
+    setTimeout(() => { if (g !== game) return; g.sel = g.peek = null; g.busy = false; beep(220); update(); }, 1000);
+  } else { game.sel = t; beep(330); update(); }
+}
+
+function modal(title, nodes, actions) {
+  clearConfetti();
+  const h = document.createElement('h2'); h.textContent = title;
+  const buttons = actions.map(([label, fn, main]) => {
+    const b = document.createElement('button'); b.className = `btn ${main ? 'primary' : 'ghost'}`; b.textContent = label;
+    b.onclick = () => { $('#modal').hidden = true; fn(); }; return b;
+  });
+  $('#card').replaceChildren(h, ...nodes, ...buttons);
+  $('#modal').hidden = false;
+}
+const para = (text, cls) => { const p = document.createElement('p'); p.textContent = text; if (cls) p.className = cls; return p; };
+const spinner = () => { const d = document.createElement('div'); d.className = 'spin'; return d; };
+
+function checkEnd() {
+  const g = game;
+  setTimeout(() => {
+    if (g !== game || $('#game').hidden || g.over) return;
+    if (!alive().length) { if (g.duel) duelFinish(g); else win(); }
+    else if (!pairsAvailable()) modal('Hamle kalmadı 🙈', [para('Taşlar inat etti. Karıştıralım mı?')],
+      [['Karıştır', reshuffle, true], ['Son hamleyi geri al', undo], ...(g.duel ? [] : [['Ana ekran', home]])]);
+  }, 350);
+}
+function collage() {
+  const col = document.createElement('div'); col.className = 'collage';
+  col.append(...game.faces.map(u => { const i = document.createElement('i'); i.style.backgroundImage = bg(u); return i; }));
+  return col;
+}
+function confetti() {
+  for (let i = 0; i < 26; i++) {
+    const c = document.createElement('i'); c.className = 'confetti';
+    c.style.cssText = `left:${rand(95)}vw;animation-duration:${2 + Math.random() * 2}s;animation-delay:${Math.random()}s`;
+    c.style.backgroundImage = bg(game.faces[i % game.faces.length]);
+    $('#modal').append(c); setTimeout(() => c.remove(), 5500);
+  }
+}
+function win() {
+  game.over = true;
+  const key = `ani.best.${game.level}.${game.closed ? 1 : 0}`, best = load(key, 0);
+  const record = !best || game.elapsed < best;
+  if (record) save(key, game.elapsed);
+  [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.2, i * 0.12));
+  modal('Tahta tertemiz! 🎉', [para(`${LEVELS[game.level].name} seviye, ${fmt(game.elapsed)}${record ? ' (yeni rekor 🏆)' : ''}`), collage()],
+    [['Bir daha oyna', start, true], ['Ana ekran', home]]);
+  confetti();
+}
+
+function home() { duelStop(); game = null; $('#game').hidden = true; $('#modal').hidden = true; $('#home').hidden = false; renderHome(); }
+
+function reshuffle() {
+  if (!game || game.busy || game.over) return;
+  const a = alive(), counts = {};
+  for (const t of a) counts[t.s] = (counts[t.s] || 0) + 1;
+  const syms = Object.entries(counts).flatMap(([s, c]) => Array(c / 2).fill(+s));
+  let map = deal(a, syms);
+  if (!map) {
+    /* kalan şekil çözülemiyorsa (ör. üst üste iki taş) taşları tek sıraya yayar */
+    const cols = Math.min(4, a.length);
+    a.forEach((t, i) => Object.assign(t, { x: (i % cols) * 3, y: Math.floor(i / cols) * 3, z: 0 }));
+    game.hist = [];
+    for (const t of game.tiles) if (t.gone) Object.assign(t, { x: 0, y: 0, z: 0 });
+    map = deal(a, syms);
+  }
+  for (const t of a) { t.s = map.get(t); t.el.firstChild.style.backgroundImage = bg(game.faces[t.s]); }
+  game.sel = null; beep(400); beep(600, 0.1, 0.07); layout(); update();
+}
+function undo() {
+  if (!game || game.busy || !game.hist.length) return;
+  for (const i of game.hist.pop()) game.tiles[i].gone = false;
+  game.sel = null; beep(280); update(); duelPush();
+}
+function hint() {
+  if (!game || game.busy || game.over) return;
+  const a = alive(), seen = {};
+  for (const t of a.filter(t => isFree(t, a))) {
+    if (seen[t.s]) {
+      for (const x of [seen[t.s], t]) { x.el.classList.remove('hint'); void x.el.offsetWidth; x.el.classList.add('hint'); setTimeout(() => x.el.classList.remove('hint'), 2300); }
+      game.started = true;
+      if (game.duel) {
+        /* düelloda süre değil hız önemli: ipucu 5 sn eli bağlar */
+        const g = game; g.busy = g.frozen = true; g.sel = null; update();
+        setTimeout(() => { if (g !== game) return; g.busy = g.frozen = false; update(); }, 5000);
+      } else { game.elapsed += 10000; update(); } /* ipucu 10 sn ceza */
+      return;
+    }
+    seen[t.s] = t;
+  }
+}
+
+/* Basılı tutunca büyüt */
+let pressTimer, press;
+$('#wrap').addEventListener('pointerdown', e => {
+  longFired = false;
+  const el = e.target.closest('.tile');
+  if (!el || !game) return;
+  const t = game.tiles[el.dataset.i];
+  if (game.closed && t !== game.sel) return;
+  press = { x: e.clientX, y: e.clientY };
+  pressTimer = setTimeout(() => { longFired = true; $('#zoom div').style.backgroundImage = bg(game.faces[t.s]); $('#zoom').hidden = false; }, 380);
+});
+const endPress = () => { clearTimeout(pressTimer); $('#zoom').hidden = true; };
+addEventListener('pointerup', endPress);
+addEventListener('pointercancel', endPress);
+addEventListener('pointermove', e => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 14) clearTimeout(pressTimer); });
+$('#game').addEventListener('contextmenu', e => e.preventDefault());
+
+$('#start').onclick = start;
+$('#together').onclick = () => duelMenu();
+$('#back').onclick = () => {
+  if (game.duel && !game.over) return modal('Pes edilsin mi? 🏳️', [para('Çıkarsan rakibin kazanır.')], [['Oyuna dön', () => {}, true], ['Pes et', duelQuit]]);
+  if (game.over || !game.started) return home();
+  modal('Oyundan çıkılsın mı?', [para('Bu tahtadaki ilerleme silinir.')], [['Oyuna dön', () => {}, true], ['Çık', home]]);
+};
+$('#mute').onclick = () => { muted = !muted; save('ani.muted', muted); $('#mute').textContent = muted ? '🔇' : '🔊'; };
+$('#hint').onclick = hint;
+$('#shuffle').onclick = reshuffle;
+$('#undo').onclick = undo;
+
+window.androidBack = () => {
+  if (request) { cancelRequest(); return true; }
+  if (!$('#modal').hidden) {
+    if (game && !game.over && game.duel) return true;
+    $('#modal').hidden = true; if (!game || game.over) home(); return true;
+  }
+  if (game) { $('#back').onclick(); return true; }
+  return false;
+};
+
+let last = Date.now();
+setInterval(() => {
+  const now = Date.now();
+  if (game && game.started && !game.over && (game.duel || (!document.hidden && $('#modal').hidden))) { game.elapsed += Math.min(now - last, 1000); $('#time').textContent = fmt(game.elapsed); }
+  last = now;
+}, 250);
+
+
+/* ===== Birlikte oyna: iki telefon, Firebase Realtime Database (REST) =====
+   Oda: rooms/a<KOD> = { app:'ani', level, closed, src, faces[], syms[], state, created, h:{...}, g:{...} }
+   Aynı tahta, aynı fotoğraflar. Önce bitiren kazanır. Oyun bitince oda (fotoğraflarla) silinir. */
+const DB = 'https://cift-nagme-default-rtdb.europe-west1.firebasedatabase.app';
+async function db(method, path, body) {
+  const opt = { method, cache: 'no-store' };
+  if (body !== undefined) { opt.body = JSON.stringify(body); opt.headers = { 'Content-Type': 'text/plain' }; }
+  const r = await fetch(`${DB}/${path}.json`, opt);
+  if (!r.ok) throw new Error('sunucu ' + r.status);
+  return r.json();
+}
+const NOW = { '.sv': 'timestamp' };
+const roomPath = code => `rooms/a${code}`;
+let duelLoop = 0, duelSeq = 0, duelWaiting = null;
+
+function duelStop() {
+  clearInterval(duelLoop); duelLoop = 0; duelSeq++;
+  if (duelWaiting) { db('DELETE', roomPath(duelWaiting)).catch(() => {}); duelWaiting = null; }
+}
+function field(placeholder, value) {
+  const i = document.createElement('input'); i.className = 'field';
+  i.placeholder = placeholder; i.value = value || ''; i.autocomplete = 'off';
+  return i;
+}
+function duelError(e) {
+  modal('Bağlantı kurulamadı 📡', [para('İnternet bağlantını kontrol edip tekrar dene.'), para(`Teknik not: ${e.message}`, 'mini')],
+    [['Tekrar dene', duelMenu, true], ['Ana ekran', home]]);
+}
+const srcLabel = () => WEB ? 'seçtiğin fotoğraflar' : cameraOnly ? 'sadece kamera' : 'tüm galeri';
+const roomLabel = (lv, cl) => `${LEVELS[lv].name} · ${cl ? 'kapalı taşlar' : 'açık taşlar'}`;
+const myName = () => load('ani.name', '') || (WEB ? 'iPhone' : 'Android');
+
+function duelMenu() {
+  duelStop();
+  const name = field('Adın', load('ani.name', ''));
+  name.maxLength = 14;
+  const keep = () => save('ani.name', name.value.trim().slice(0, 14));
+  modal('💞 Birlikte oyna', [para('Aynı tahta, aynı fotoğraflar. Önce bitiren kazanır!'), name,
+    para(`Oda kurarsan: ${roomLabel(level, closed)} · ${srcLabel()}. (Ana ekrandan değiştirebilirsin.)`, 'mini')],
+    [['Oda kur', () => { keep(); duelHost(); }, true], ['Koda katıl', () => { keep(); duelJoinAsk(); }], ['Vazgeç', home]]);
+}
+const me = () => ({ name: myName(), rest: LEVELS[level].build().length, done: false, quit: false, hb: 0 });
+
+function duelHost() {
+  duelStop();
+  const seq = duelSeq, lv = level, cl = closed;
+  gather(async source => {
+    if (seq !== duelSeq) return;
+    const progress = para('Fotoğraflar paketleniyor…');
+    modal('Oda hazırlanıyor 🎪', [spinner(), progress], [['Vazgeç', home]]);
+    try {
+      const b = makeBoard(lv, source);
+      const faces = [];
+      for (const f of b.faces) faces.push(await squash(f, 200, 0.72) || f);
+      if (seq !== duelSeq) return;
+      progress.textContent = 'Oda açılıyor…';
+      let code = '';
+      for (let tries = 0; tries < 8 && !code; tries++) {
+        const k = String(1000 + rand(9000)), old = await db('GET', `${roomPath(k)}/created`);
+        if (!old || Date.now() - old > 3 * 3600e3) code = k;
+      }
+      if (!code) throw new Error('boş kod bulunamadı');
+      const room = { app: 'ani', level: lv, closed: cl, faces, syms: b.syms };
+      await db('PUT', roomPath(code), { ...room, state: 'wait', created: NOW, h: { ...me(), rest: b.syms.length } });
+      if (seq !== duelSeq) { db('DELETE', roomPath(code)).catch(() => {}); return; }
+      duelWaiting = code;
+      const c = document.createElement('div'); c.className = 'code'; c.textContent = code;
+      modal('Oda kuruldu 💞', [para('Bu kodu eşine söyle:'), c, spinner(), para(`${roomLabel(lv, cl)} · eşin bekleniyor…`, 'mini')], [['Vazgeç', home]]);
+      duelLoop = setInterval(async () => {
+        try {
+          const g = await db('GET', `${roomPath(code)}/g`);
+          if (!g || seq !== duelSeq || duelWaiting !== code) return;
+          duelWaiting = null; clearInterval(duelLoop);
+          await db('PATCH', roomPath(code), { state: 'go' });
+          duelBegin(code, 'h', room);
+        } catch {}
+      }, 1200);
+    } catch (e) { if (seq === duelSeq) duelError(e); }
+  });
+}
+
+function duelJoinAsk() {
+  const code = field('4 haneli kod');
+  code.inputMode = 'numeric'; code.maxLength = 4;
+  modal('Odaya katıl 🚪', [para('Eşinin verdiği kodu yaz:'), code],
+    [['Katıl', () => duelJoin(code.value.replace(/\D/g, '')), true], ['Vazgeç', home]]);
+  setTimeout(() => code.focus(), 50);
+}
+
+async function duelJoin(code) {
+  duelStop();
+  const seq = duelSeq;
+  modal('Odaya bağlanılıyor', [spinner(), para('Fotoğraflar iniyor…', 'mini')], [['Vazgeç', home]]);
+  try {
+    const room = await db('GET', roomPath(code));
+    if (seq !== duelSeq) return;
+    const okFace = f => typeof f === 'string' && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(f);
+    if (room && (!Array.isArray(room.faces) || !room.faces.every(okFace) || !Array.isArray(room.syms) || !LEVELS[room.level])) room.app = '';
+    if (!room || room.app !== 'ani' || !room.faces) return modal('Oda yok 🤷', [para(`${code} kodlu bir oda bulunamadı. Kodu kontrol et.`)], [['Tekrar dene', duelJoinAsk, true], ['Ana ekran', home]]);
+    if (room.g || room.state !== 'wait') return modal('Oda dolu 🙅', [para('Bu odada oyun zaten başlamış.')], [['Başka kod', duelJoinAsk, true], ['Ana ekran', home]]);
+    await db('PUT', `${roomPath(code)}/g`, { ...me(), rest: room.syms.length });
+    for (let i = 0; i < 25 && seq === duelSeq; i++) {
+      if (await db('GET', `${roomPath(code)}/state`) === 'go') return duelBegin(code, 'g', room);
+      await new Promise(r => setTimeout(r, 700));
+    }
+    if (seq === duelSeq) throw new Error('oda sahibi yanıt vermedi');
+  } catch (e) { if (seq === duelSeq) duelError(e); }
+}
+
+function duelBegin(code, role, room) {
+  const seq = duelSeq, them = role === 'h' ? 'g' : 'h';
+  const duel = { code, role, them, hb: 0, rivalHb: -1, rivalSeen: Date.now(), decided: false };
+  $('#modal').hidden = true;
+  play(room.level, !!room.closed, room.faces, room.syms, duel);
+  $('#rival').textContent = room.syms.length; $('#rivalname').textContent = 'rakip';
+  [440, 660].forEach((f, i) => beep(f, 0.15, i * 0.15));
+  let tick = 0;
+  duelLoop = setInterval(async () => {
+    const g = game;
+    if (!g || g.duel !== duel || seq !== duelSeq || duel.decided) return;
+    if (++tick % 5 === 0) db('PATCH', `${roomPath(code)}/${role}`, { hb: ++duel.hb }).catch(() => {});
+    try {
+      const r = await db('GET', `${roomPath(code)}/${them}`);
+      if (g !== game || seq !== duelSeq || duel.decided) return;
+      if (!r) { if (!g.over) duelResult(g, 'Rakip ayrıldı 🏳️', 'Oda kapandı. Sahada tek kaldın, galibiyet senin 😎', true); return; }
+      if (r.hb !== duel.rivalHb) { duel.rivalHb = r.hb; duel.rivalSeen = Date.now(); }
+      $('#rival').textContent = r.rest ?? '?';
+      $('#rivalname').textContent = Date.now() - duel.rivalSeen > 20000 ? 'bağlantı yok?' : (r.done ? '✓ ' : '') + (r.name || 'rakip').slice(0, 10);
+      if (r.quit) return duelResult(g, 'Rakip pes etti 🏳️', 'Sen kazandın! Sahada tek kaldın 😎', true);
+      if (r.done && !duel.finishing) duelResult(g, 'Rakip önce bitirdi 😅', `${r.name || 'Rakibin'} bu sefer daha hızlıydı. Rövanş?`, false);
+    } catch {}
+  }, 1000);
+}
+
+function duelPush() {
+  const g = game;
+  if (!g || !g.duel || g.over) return;
+  db('PATCH', `${roomPath(g.duel.code)}/${g.duel.role}`, { rest: alive().length }).catch(() => {});
+}
+
+async function duelFinish(g) {
+  const d = g.duel;
+  g.over = true; d.finishing = true;
+  modal('Bitti! ⏱️', [spinner(), para('Sonuç kontrol ediliyor…')], []);
+  let title = 'Kazandın! 🏆', text = 'Önce sen bitirdin, anıların şampiyonu sensin 👑', won = true;
+  try {
+    await db('PATCH', `${roomPath(d.code)}/${d.role}`, { rest: 0, done: true, doneAt: NOW, ms: g.elapsed });
+    const room = await db('GET', roomPath(d.code)), mine = room[d.role], them = room[d.them] || {};
+    if (them.done && them.doneAt < mine.doneAt) { title = 'Kıl payı kaçtı 😅'; text = 'Rakip senden birkaç saniye önce bitirdi.'; won = false; }
+  } catch { text = 'Sen bitirdin ama sonuç sunucuya ulaşmadı 📡'; }
+  if (g === game) duelResult(g, title, text, won);
+}
+
+function duelQuit() {
+  const g = game;
+  if (g?.duel) { g.duel.decided = true; db('PATCH', `${roomPath(g.duel.code)}/${g.duel.role}`, { quit: true }).catch(() => {}); }
+  home();
+}
+
+function duelResult(g, title, text, won) {
+  const d = g.duel;
+  if (d.decided) return;
+  d.decided = true; g.over = true;
+  clearInterval(duelLoop); duelLoop = 0;
+  /* fotoğraflar sunucuda kalmasın: biraz bekleyip odayı sil (rakip sonucu görebilsin) */
+  setTimeout(() => db('DELETE', roomPath(d.code)).catch(() => {}), won ? 8000 : 2000);
+  if (won) [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.2, i * 0.12)); else beep(220, 0.3);
+  modal(title, [para(`${text}`), para(`Süren: ${fmt(g.elapsed)} · ${roomLabel(g.level, g.closed)}`, 'mini'), collage()],
+    [['Rövanş (yeni oda)', duelMenu, true], ['Ana ekran', home]]);
+  if (won) confetti();
+}
+
+/* Sayfa güncellenirse açık oyun kaybolmasın (sadece tek kişilik oyun) */
+const hot = window.claude?.hot;
+hot?.snapshot(() => game && !game.over && !game.duel ? { game: { ...game, sel: null, peek: null, busy: false, tiles: game.tiles.map(({ el, ...t }) => t) } } : {});
+const boot = data => { if (data?.game) { game = data.game; mount(); } else renderHome(); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+</script>
+</body>
+</html>
