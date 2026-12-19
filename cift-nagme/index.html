@@ -98,11 +98,17 @@ h1,h2,.primary{font-family:'Bungee','Figtree',sans-serif;font-weight:400;text-tr
 .scores div{background:rgba(0,0,0,.25);border-radius:12px;padding:8px;line-height:1.25}
 .scores b{display:block;font-family:'Bungee',sans-serif;font-weight:400;font-size:20px}
 .scores .me{outline:2px solid var(--gold)}
-#modes{grid-template-columns:1fr}
+#modes{grid-template-columns:1fr 1fr 1fr;gap:10px}
 #sources{grid-template-columns:1fr 1fr 1fr;margin-bottom:8px}
 #sources button{min-height:46px;font-size:14px}
-.pick button.mode{text-align:start;padding:10px 14px;min-height:62px}
-.pick button.mode small{margin-top:2px}
+.pick button.mode{aspect-ratio:1;min-height:0;border-radius:22px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);opacity:.7;transform:scale(.94);transition:transform .15s,opacity .15s,box-shadow .15s;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.pick button.mode .ico{font-size:clamp(30px,10vw,42px);line-height:1;text-shadow:none}
+.pick button.mode .nm{font-size:clamp(13px,3.8vw,15px);line-height:1.15}
+.pick button.mode[data-m=match]{background:linear-gradient(145deg,#ff5d73,#ffb42e)}
+.pick button.mode[data-m=quiz]{background:linear-gradient(145deg,#8b5cf6,#ec4899)}
+.pick button.mode[data-m=finish]{background:linear-gradient(145deg,#22c3a6,#3b82f6)}
+.pick button.mode[aria-pressed="true"]{color:#fff;opacity:1;transform:scale(1);box-shadow:0 0 0 3px var(--cream),0 6px 14px rgba(0,0,0,.45)}
+#modedesc{margin-top:8px;min-height:2.8em}
 .langs{grid-template-columns:1fr 1fr 1fr}.langs button{min-height:40px;font-size:13px;padding:4px}
 .two{grid-template-columns:1fr 1fr}
 #editlist{margin-top:8px;min-height:44px;font-size:14px}
@@ -144,7 +150,7 @@ h1,h2,.primary{font-family:'Bungee','Figtree',sans-serif;font-weight:400;text-tr
     <p data-t="Taşlar ikiz gibi. Eşini kulağınla bul.">Taşlar ikiz gibi. Eşini kulağınla bul.</p>
     <button class="profile" id="profile"></button>
   </header>
-  <section class="panel"><h2 data-t="Oyun modu">Oyun modu</h2><div class="pick" id="modes"></div></section>
+  <section class="panel"><h2 data-t="Oyun modu">Oyun modu</h2><div class="pick" id="modes"></div><p class="note" id="modedesc"></p></section>
   <section class="panel"><h2 data-t="Şarkılar">Şarkılar</h2>
     <div class="pick" id="sources"></div>
     <div class="pick" id="genres"></div>
@@ -655,11 +661,13 @@ function setGenre(k) { genre = k; save('cn.genre', k); if (isReal(k)) save('cn.l
 /* Ana ekran */
 function renderHome() {
   $('#modes').replaceChildren(...Object.entries(MODES).map(([key, M]) => {
-    const b = make('button', 'mode', tx(M.name)); b.append(make('small', '', tx(M.desc)));
+    const label = tx(M.name), sp = label.indexOf(' '), b = make('button', 'mode');
+    b.dataset.m = key; b.append(make('span', 'ico', label.slice(0, sp)), make('span', 'nm', label.slice(sp + 1)));
     b.setAttribute('aria-pressed', key === mode);
     b.onclick = () => { mode = key; save('cn.mode', key); renderHome(); }; return b;
   }));
   const src = GENRES[genre].mix ? 'mix' : genre === 'custom' ? 'custom' : 'genres';
+  $('#modedesc').textContent = tx(MODES[mode].desc);
   $('#sources').replaceChildren(...Object.entries(SOURCES).map(([key, name]) => {
     const b = make('button', '', tx(name)); b.setAttribute('aria-pressed', key === src);
     b.onclick = () => {
