@@ -6,7 +6,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Çift Nağme">
-<meta name="theme-color" content="#21132f">
+<meta name="theme-color" content="#0e1a2b">
 <title>Çift Nağme</title>
 <style>
 @font-face{font-family:'Bungee';src:url(fonts/bungee-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F}
@@ -15,7 +15,7 @@
 @font-face{font-family:'Figtree';font-weight:400;src:url(fonts/figtree-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1EFF}
 @font-face{font-family:'Figtree';font-weight:700;src:url(fonts/figtree-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F}
 @font-face{font-family:'Figtree';font-weight:700;src:url(fonts/figtree-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1EFF}
-:root{--night:#21132f;--plum:#3a2250;--cream:#f7ebd3;--edge:#c7b48d;--gold:#ffb42e;--coral:#ff5d73;--mint:#4fd1b5;--ink:#fbf4e6;--muted:#c3aed6;color-scheme:dark}
+:root{--night:#0e1a2b;--plum:#1c3553;--cream:#f7ebd3;--edge:#c7b48d;--gold:#ffb42e;--coral:#ff5d73;--mint:#4fd1b5;--ink:#fbf4e6;--muted:#a9bdd3;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -28,7 +28,7 @@ h1,h2,.primary{font-family:'Bungee','Figtree',sans-serif;font-weight:400;text-tr
 .disc{display:block;border-radius:50%;aspect-ratio:1;position:relative;background:
   radial-gradient(circle,var(--night) 0 4%,var(--coral) 5% 30%,transparent 31%),
   conic-gradient(from 20deg,transparent 0 30deg,rgba(255,255,255,.22) 50deg,transparent 70deg 210deg,rgba(255,255,255,.22) 230deg,transparent 250deg),
-  repeating-radial-gradient(circle,#17101f 0 2px,#33253f 3px 4px)}
+  repeating-radial-gradient(circle,#0a111c 0 2px,#26364d 3px 4px)}
 .disc::after{content:'';position:absolute;left:47%;top:28%;width:6%;height:14%;background:var(--cream);border-radius:2px}
 @keyframes spin{to{transform:rotate(360deg)}}
 
@@ -105,7 +105,7 @@ h1,h2,.primary{font-family:'Bungee','Figtree',sans-serif;font-weight:400;text-tr
 .pick button.mode .ico{font-size:clamp(30px,10vw,42px);line-height:1;text-shadow:none}
 .pick button.mode .nm{font-size:clamp(13px,3.8vw,15px);line-height:1.15}
 .pick button.mode[data-m=match]{background:linear-gradient(145deg,#ff5d73,#ffb42e)}
-.pick button.mode[data-m=quiz]{background:linear-gradient(145deg,#8b5cf6,#ec4899)}
+.pick button.mode[data-m=quiz]{background:linear-gradient(145deg,#facc15,#22c55e)}
 .pick button.mode[data-m=finish]{background:linear-gradient(145deg,#22c3a6,#3b82f6)}
 .pick button.mode[aria-pressed="true"]{color:#fff;opacity:1;transform:scale(1);box-shadow:0 0 0 3px var(--cream),0 6px 14px rgba(0,0,0,.45)}
 #modedesc{margin-top:8px;min-height:2.8em}
