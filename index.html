@@ -116,6 +116,22 @@ claude-share{margin-top:8px}
 .card{position:relative;z-index:1}
 .confetti{position:fixed;z-index:0;top:-60px;width:30px;height:34px;border-radius:6px;border:2px solid var(--ivory);background-size:cover;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+/* mod seçimi, ayarlar, klasik taşlar */
+.hero{position:relative}
+#gear{position:absolute;top:12px;right:0;width:46px;height:46px;border-radius:14px;background:rgba(0,0,0,.25);font-size:22px}
+.kinds button{min-height:62px;font-size:16px}
+.sndrow{display:grid;grid-template-columns:1fr 46px;gap:4px 10px;align-items:center;text-align:left;background:rgba(0,0,0,.18);border-radius:14px;padding:10px 12px}
+.sndrow label{font-weight:700}
+.sndrow output{float:right;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.sndrow input{grid-column:1;width:100%;accent-color:var(--gold);height:30px}
+.sndrow input:disabled{opacity:.35}
+.sndrow button{grid-row:1/3;grid-column:2;width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.1);font-size:22px}
+.sndrow button[aria-pressed="true"]{background:var(--red)}
+#game.classic .tile{background:#fbf5e3}
+#game.classic .tile .face{border-radius:9%;background-size:100% 100%}
+#game.classic .tile.blocked .face{filter:brightness(.62) saturate(.8)}
+#game.classic #lupa{background-size:contain;background-repeat:no-repeat;background-color:#fbf5e3}
+#game.classic #lupa:not(.full){background-color:rgba(0,0,0,.25)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.confetti{display:none}}
 </style>
 </head>
@@ -125,14 +141,22 @@ claude-share{margin-top:8px}
   <header class="hero">
     <div class="fan" id="fan" aria-hidden="true"></div>
     <h1>Anı Taşları</h1>
-    <p>Taşların üstünde senin fotoğrafların.</p>
+    <p id="tagline">Taşların üstünde senin fotoğrafların.</p>
+    <button id="gear" aria-label="Ses ayarları">⚙️</button>
     </header>
   <section class="panel">
-    <h2 id="srctitle">Galeri rastgele seçsin 🎲</h2>
+    <div class="seg kinds" id="kinds">
+      <button data-kind="photo">📸 Anı Taşları<small>senin fotoğrafların</small></button>
+      <button data-kind="classic">🀄 Klasik Mahjong<small>geleneksel taşlar</small></button>
+    </div>
+  </section>
+  <section class="panel" id="srcpanel">
+    <h2 id="srctitle">Fotoğraflar nereden gelsin? 🎲</h2>
     <p class="note" id="status"></p>
     <div class="seg" id="sources" style="margin-top:10px">
-      <button data-cam="0">Tüm galeri<small>bahtına ne çıkarsa</small></button>
-      <button data-cam="1">Sadece kamera<small>daha az sürpriz</small></button>
+      <button data-src="all">Tüm galeri<small>bahtına ne çıkarsa</small></button>
+      <button data-src="cam">Sadece kamera<small>daha az sürpriz</small></button>
+      <button data-src="pick">Sen seç 🎲<small>kendi seçtiklerin</small></button>
     </div>
     <div id="webpick" hidden style="margin-top:10px">
       <label class="btn pick">🖼️ Fotoğraf seç<input type="file" id="files" accept="image/*" multiple></label>
@@ -142,10 +166,10 @@ claude-share{margin-top:8px}
     <p class="note">✈️ Tek başına oyun tamamen çevrimdışı, internet gerekmez; fotoğrafların telefondan çıkmaz. 🌐 Online düello internet ister: sadece o oyunun küçük kopyaları geçici olarak gider, oyun bitince silinir.</p>
   </section>
   <section class="panel">
-    <h2>Seviye</h2>
+    <h2 id="leveltitle">Seviye</h2>
     <div class="seg" id="levels"></div>
-    <h2>Oyun şekli</h2>
-    <div class="seg" id="modes">
+    <h2 class="modebox">Oyun şekli</h2>
+    <div class="seg modebox" id="modes">
       <button data-closed="0">Açık taşlar<small>klasik mahjong</small></button>
       <button data-closed="1">Kapalı taşlar<small>hafıza modu</small></button>
     </div>
@@ -157,6 +181,8 @@ claude-share{margin-top:8px}
       <li>Serbest taş: üstü boş ve sağı ya da solu açık olan taş.</li>
       <li>Fotoğrafı büyütmek için taşa basılı tut.</li>
       <li>Tahtayı tamamen temizleyince kazanırsın.</li>
+      <li>🀄 Klasik Mahjong'da aynı taşlar eşleşir; çiçekler kendi arasında, mevsimler de kendi arasında her biriyle eşleşir.</li>
+      <li>⚙️ Menü müziği, oyun müziği ve taş seslerini ayrı ayrı ayarlayabilir ya da susturabilirsin.</li>
       <li>🌐 Online düello (internet gerekir): odayı kuran fotoğrafları, seviyeyi ve oyun şeklini seçer. İkiniz aynı tahtayı açarsınız, önce bitiren kazanır.</li>
     </ul>
   </details>
@@ -170,7 +196,7 @@ claude-share{margin-top:8px}
     <div><b id="left">0</b><span>kalan taş</span></div>
     <div id="movesbox"><b id="moves">0</b><span>açık hamle</span></div>
     <div id="rivalbox" hidden><b id="rival">0</b><span id="rivalname">rakip</span></div>
-    <button id="mute" aria-label="Sesi aç veya kapat">🔊</button>
+    <button id="mute" aria-label="Ses ayarları">🔊</button>
   </div>
   <div id="wrap"><div id="board"></div></div>
   <div class="dock">
@@ -205,8 +231,14 @@ function grid(x0, y0, cols, rows, z, noCorners) {
 const LEVELS = {
   kolay: { name: 'Kolay', build: () => [...grid(0, 0, 6, 6, 0, true), ...grid(4, 4, 2, 2, 1)] },
   orta:  { name: 'Orta', build: () => [...grid(0, 0, 6, 8, 0, true), ...grid(2, 5, 4, 3, 1), ...grid(4, 6, 2, 2, 2)] },
-  zor:   { name: 'Zor', build: () => [...grid(0, 0, 7, 9, 0, true), ...grid(4, 2, 3, 7, 1), ...grid(5, 7, 2, 2, 2)] }
+  zor:   { name: 'Zor', build: () => [...grid(0, 0, 7, 9, 0, true), ...grid(4, 2, 3, 7, 1), ...grid(5, 7, 2, 2, 2)] },
+  /* Klasik Mahjong dizilimleri (telefona dik ekrana göre) */
+  piramit: { name: 'Piramit', classic: true, build: () => [...grid(0, 0, 7, 6, 0), ...grid(2, 2, 5, 4, 1), ...grid(4, 4, 3, 2, 2)] },
+  kaplumbaga: { name: 'Kaplumbağa', classic: true, build: () => [{ x: 7, y: 0, z: 0 }, ...grid(0, 2, 8, 8, 0, true), { x: 7, y: 18, z: 0 },
+    ...grid(2, 4, 6, 6, 1), ...grid(4, 6, 4, 4, 2), ...grid(6, 8, 2, 2, 3)] },
+  kale: { name: 'Kale', classic: true, build: () => [...grid(0, 0, 9, 8, 0, true), ...grid(2, 2, 7, 6, 1), ...grid(4, 4, 5, 4, 2), ...grid(6, 6, 3, 2, 3)] }
 };
+const levelsOf = classic => Object.entries(LEVELS).filter(([, L]) => !!L.classic === classic);
 
 function isFree(t, alive) {
   let left = false, right = false;
@@ -219,7 +251,8 @@ function isFree(t, alive) {
   return !(left && right);
 }
 
-/* Çiftleri sondan başa yerleştirir, böylece tahta her zaman çözülebilir */
+/* Çiftleri sondan başa yerleştirir, böylece tahta her zaman çözülebilir.
+   Çift ya tek sembol (iki taşta aynı) ya da [a, b] (klasikte çiçek/mevsim gibi farklı yüzlü eş) olur. */
 function deal(positions, pairSymbols) {
   for (let attempt = 0; attempt < 400; attempt++) {
     let rest = positions.slice();
@@ -230,7 +263,8 @@ function deal(positions, pairSymbols) {
       if (free.length < 2) { ok = false; break; }
       const a = free.splice(rand(free.length), 1)[0];
       const b = free[rand(free.length)];
-      out.set(a, s); out.set(b, s);
+      const [sa, sb] = Array.isArray(s) ? s : [s, s];
+      out.set(a, sa); out.set(b, sb);
       rest = rest.filter(p => p !== a && p !== b);
     }
     if (ok) return out;
@@ -252,51 +286,201 @@ function samples() {
   });
 }
 
+/* ===== Klasik Mahjong taşları: tuvalde çizilir (dosya yok, çevrimdışı) =====
+   0-8 karakter (萬), 9-17 daire (筒), 18-26 bambu (条), 27-30 rüzgâr, 31-33 ejderha, 34-37 çiçek, 38-41 mevsim */
+const CJK = '"Noto Serif CJK SC","Noto Serif CJK JP","Source Han Serif SC","Songti SC","STSong","Hiragino Mincho ProN","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",serif';
+const FACE_W = 120, FACE_H = 156, CLASSIC_RATIO = 1.3;
+const INK = '#1d2a52', CR = '#c0322a', CG = '#1d7a4a', CB = '#1f4f9a', PAPER = '#fbf5e3';
+const classicKey = s => s < 34 ? s : s < 38 ? 34 : 35;
+const CLASSIC_NAMES = ['1','2','3','4','5','6','7','8','9'];
+let classicCache;
+function classicFaces() {
+  if (classicCache) return classicCache;
+  const out = [];
+  for (let i = 0; i < 42; i++) {
+    const c = document.createElement('canvas'); c.width = FACE_W; c.height = FACE_H;
+    const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, FACE_H); g.addColorStop(0, '#fffaf0'); g.addColorStop(1, '#efe4c6');
+    x.fillStyle = g; x.fillRect(0, 0, FACE_W, FACE_H);
+    drawClassic(x, i);
+    out.push(c.toDataURL('image/png'));
+  }
+  return classicCache = out;
+}
+function txt(x, s, cx, cy, size, color, font = CJK, weight = 900) {
+  x.font = `${weight} ${size}px ${font}`; x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, cx, cy);
+}
+function corner(x, s, color) {
+  x.font = '800 19px Figtree,system-ui,sans-serif'; x.fillStyle = color; x.textAlign = 'left'; x.textBaseline = 'top'; x.fillText(s, 8, 6);
+}
+function circle(x, cx, cy, r, color) { x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fillStyle = color; x.fill(); }
+function dot(x, cx, cy, r, color) {
+  circle(x, cx, cy, r, color); circle(x, cx, cy, r * 0.74, PAPER); circle(x, cx, cy, r * 0.52, color); circle(x, cx, cy, r * 0.2, PAPER);
+}
+function rrect(x, l, t, w, h, r) {
+  x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r);
+  x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath();
+}
+function stick(x, cx, cy, color, len = 36) {
+  const t = cy - len / 2;
+  rrect(x, cx - 6, t, 12, len, 6); x.fillStyle = color; x.fill();
+  x.fillStyle = 'rgba(255,255,255,.75)';
+  for (const yy of [t + 4, cy, t + len - 4]) x.fillRect(cx - 6, yy - 1.2, 12, 2.4);
+  x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(cx - 2, t + 3, 2, len - 6);
+}
+function bird(x) {
+  /* 1 bambu: geleneksel kuş */
+  x.save(); x.translate(60, 82);
+  for (let k = -2; k <= 2; k++) { x.save(); x.rotate(k * 0.28); x.beginPath(); x.ellipse(0, 40, 9, 26, 0, 0, Math.PI * 2); x.fillStyle = k % 2 ? CB : CG; x.fill(); circle(x, 0, 56, 5, CR); x.restore(); }
+  x.beginPath(); x.ellipse(0, 2, 17, 25, 0, 0, Math.PI * 2); x.fillStyle = CG; x.fill();
+  x.beginPath(); x.ellipse(-6, 6, 8, 16, 0.3, 0, Math.PI * 2); x.fillStyle = CB; x.fill();
+  circle(x, 4, -30, 11, CR); circle(x, 7, -32, 3, PAPER); circle(x, 7.5, -32, 1.5, INK);
+  x.beginPath(); x.moveTo(14, -32); x.lineTo(26, -28); x.lineTo(14, -25); x.fillStyle = '#d98a00'; x.fill();
+  x.restore();
+}
+function blossom(x, cx, cy, color) {
+  for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5 - Math.PI / 2; circle(x, cx + Math.cos(a) * 8, cy + Math.sin(a) * 8, 6.5, color); }
+  circle(x, cx, cy, 4.5, '#f2c14e');
+}
+function seasonIcon(x, k, cx, cy, color) {
+  x.strokeStyle = color; x.fillStyle = color; x.lineWidth = 3; x.lineCap = 'round';
+  if (k === 0) { /* bahar: filiz */
+    x.beginPath(); x.moveTo(cx, cy + 12); x.lineTo(cx, cy - 2); x.stroke();
+    x.beginPath(); x.ellipse(cx - 8, cy - 4, 9, 5, -0.5, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.ellipse(cx + 8, cy - 8, 9, 5, 0.5, 0, Math.PI * 2); x.fill();
+  } else if (k === 1) { /* yaz: güneş */
+    circle(x, cx, cy, 8, color);
+    for (let r = 0; r < 8; r++) { const a = r * Math.PI / 4; x.beginPath(); x.moveTo(cx + Math.cos(a) * 12, cy + Math.sin(a) * 12); x.lineTo(cx + Math.cos(a) * 17, cy + Math.sin(a) * 17); x.stroke(); }
+  } else if (k === 2) { /* güz: yaprak */
+    x.beginPath(); x.ellipse(cx, cy, 15, 8, -0.6, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = PAPER; x.lineWidth = 1.6; x.beginPath(); x.moveTo(cx - 12, cy + 8); x.lineTo(cx + 10, cy - 7); x.stroke();
+  } else { /* kış: kar tanesi */
+    for (let r = 0; r < 3; r++) { const a = r * Math.PI / 3; x.beginPath(); x.moveTo(cx - Math.cos(a) * 15, cy - Math.sin(a) * 15); x.lineTo(cx + Math.cos(a) * 15, cy + Math.sin(a) * 15); x.stroke(); }
+    circle(x, cx, cy, 3.5, color);
+  }
+}
+const DOTS = [
+  null,
+  [[60, 48, 20, CG], [60, 112, 20, CB]],
+  [[32, 38, 17, CB], [60, 80, 17, CR], [88, 122, 17, CG]],
+  [[36, 48, 19, CB], [84, 48, 19, CG], [36, 112, 19, CG], [84, 112, 19, CB]],
+  [[34, 40, 17, CB], [86, 40, 17, CG], [60, 80, 17, CR], [34, 120, 17, CG], [86, 120, 17, CB]],
+  [[38, 36, 16, CG], [82, 36, 16, CG], [38, 82, 16, CR], [82, 82, 16, CR], [38, 124, 16, CR], [82, 124, 16, CR]],
+  [[28, 30, 13, CG], [60, 46, 13, CG], [92, 62, 13, CG], [40, 96, 14, CR], [80, 96, 14, CR], [40, 130, 14, CR], [80, 130, 14, CR]],
+  [[38, 28, 14, CB], [82, 28, 14, CB], [38, 62, 14, CB], [82, 62, 14, CB], [38, 96, 14, CB], [82, 96, 14, CB], [38, 130, 14, CB], [82, 130, 14, CB]],
+  [28, 60, 92].flatMap(cx => [[cx, 36, 14, CB], [cx, 80, 14, CR], [cx, 124, 14, CG]])
+];
+const STICKS = [
+  null,
+  [[60, 50, CG], [60, 110, CB]],
+  [[60, 50, CG], [38, 110, CB], [82, 110, CB]],
+  [[38, 50, CB], [82, 50, CG], [38, 110, CG], [82, 110, CB]],
+  [[34, 50, CG], [86, 50, CB], [60, 80, CR], [34, 110, CB], [86, 110, CG]],
+  [[30, 50, CG], [60, 50, CG], [90, 50, CG], [30, 110, CB], [60, 110, CB], [90, 110, CB]],
+  [[60, 34, CR], [30, 80, CG], [60, 80, CB], [90, 80, CG], [30, 124, CG], [60, 124, CB], [90, 124, CG]],
+  [[24, 50, CG], [48, 50, CB], [72, 50, CB], [96, 50, CG], [24, 110, CB], [48, 110, CG], [72, 110, CG], [96, 110, CB]],
+  [30, 60, 90].flatMap(cx => [[cx, 36, cx === 60 ? CR : CG], [cx, 80, cx === 60 ? CR : CB], [cx, 124, cx === 60 ? CR : CG]])
+];
+function drawClassic(x, i) {
+  if (i < 9) { /* karakter: Çince rakam + 萬 */
+    txt(x, '一二三四五六七八九'[i], 60, 46, 52, INK); txt(x, '萬', 60, 112, 58, CR); corner(x, CLASSIC_NAMES[i], CR);
+  } else if (i < 18) {
+    const n = i - 9;
+    if (n === 0) { dot(x, 60, 80, 40, CG); circle(x, 60, 80, 17, CR); circle(x, 60, 80, 7, PAPER); }
+    else for (const [cx, cy, r, col] of DOTS[n]) dot(x, cx, cy, r, col);
+  } else if (i < 27) {
+    const n = i - 18;
+    if (n === 0) bird(x);
+    else for (const [cx, cy, col] of STICKS[n]) stick(x, cx, cy, col, n >= 6 ? 34 : 40);
+  } else if (i < 31) {
+    const k = i - 27; txt(x, '東南西北'[k], 60, 84, 74, INK); corner(x, 'DGBK'[k], INK);
+  } else if (i === 31) txt(x, '中', 60, 80, 84, CR);
+  else if (i === 32) txt(x, '發', 60, 80, 80, CG);
+  else if (i === 33) {
+    x.strokeStyle = CB; x.lineWidth = 6; rrect(x, 22, 26, 76, 104, 8); x.stroke();
+    x.lineWidth = 2; rrect(x, 31, 35, 58, 86, 5); x.stroke();
+  } else if (i < 38) {
+    const k = i - 34, col = ['#c2185b', '#7b3fa0', '#c77800', '#1d7a4a'][k];
+    blossom(x, 60, 34, col); txt(x, '梅蘭菊竹'[k], 60, 92, 56, col);
+    txt(x, ['Erik', 'Orkide', 'Kasımpatı', 'Bambu'][k], 60, 140, 14, col, 'Figtree,system-ui,sans-serif', 800); corner(x, String(k + 1), col);
+  } else {
+    const k = i - 38, col = ['#2e8b57', '#d9493b', '#c46a12', '#2f6db5'][k];
+    seasonIcon(x, k, 60, 34, col); txt(x, '春夏秋冬'[k], 60, 92, 56, col);
+    txt(x, ['Bahar', 'Yaz', 'Güz', 'Kış'][k], 60, 140, 14, col, 'Figtree,system-ui,sans-serif', 800); corner(x, String(k + 1), col);
+  }
+}
+/* Klasik deste: 34 çeşit x 4 + çiçek ve mevsimler (kendi aralarında eşleşir) = 72 çift. Dizilim kadarı alınır. */
+function classicPairs(n) {
+  const units = [];
+  for (let k = 0; k < 34; k++) units.push(k, k);
+  const fl = shuffled([34, 35, 36, 37]), se = shuffled([38, 39, 40, 41]);
+  units.push([fl[0], fl[1]], [fl[2], fl[3]], [se[0], se[1]], [se[2], se[3]]);
+  return shuffled(units).slice(0, n);
+}
+
 /* Android'de Galeri köprüsü var; iPhone/tarayıcıda yok, orada fotoğraflar seçilerek gelir */
 const native = window.Galeri || null;
 const WEB = !native;
-let cameraOnly = load('ani.cam', false);
+/* Fotoğraf kaynağı: 'all' tüm galeri, 'cam' sadece kamera, 'pick' kullanıcı kendisi seçer (web'de hep 'pick') */
+let source = load('ani.src', load('ani.cam', false) ? 'cam' : 'all');
+let kind = load('ani.kind', 'photo');
 let level = load('ani.level', 'kolay');
+let clevel = load('ani.clevel', 'piramit');
 let closed = load('ani.closed', false);
-let muted = load('ani.muted', false);
 let game = null;
-let webFaces = [];
+let webFaces = load('ani.picked', []);
+if (!Array.isArray(webFaces)) webFaces = [];
+if (!LEVELS[level] || LEVELS[level].classic) level = 'kolay';
+if (!LEVELS[clevel] || !LEVELS[clevel].classic) clevel = 'piramit';
+const isClassic = () => kind === 'classic';
+const curLevel = () => isClassic() ? clevel : level;
+const picking = () => WEB || source === 'pick';
+const cameraOnly = () => source === 'cam';
+function keepPicked() { if (!save('ani.picked', webFaces)) try { localStorage.removeItem('ani.picked'); } catch {} }
 
 /* Ana ekran */
 function renderHome() {
-  const pool = webFaces.length >= 3 ? webFaces : samples();
+  Snd.scene('menu');
+  const classic = isClassic(), lv = curLevel();
+  const pool = classic ? [classicFaces()[31], classicFaces()[9], classicFaces()[32]] : webFaces.length >= 3 ? webFaces : samples();
   $('#fan').replaceChildren(...[0, 1, 2].map(i => {
     const el = document.createElement('i'), s = document.createElement('span');
-    s.style.backgroundImage = bg(pool[i]); el.append(s); return el;
+    s.style.backgroundImage = bg(pool[i]); if (classic) s.style.backgroundSize = '100% 100%'; el.append(s); return el;
   }));
-  const pairs = LEVELS[level].build().length / 2;
-  if (WEB) {
-    $('#srctitle').textContent = 'Fotoğrafları sen seç 🎲';
-    $('#sources').hidden = true; $('#webpick').hidden = false; $('#widen').hidden = true;
+  $('#tagline').textContent = classic ? 'Geleneksel taşlarla dümdüz klasik mahjong 🀄' : 'Taşların üstünde senin fotoğrafların.';
+  document.querySelectorAll('#kinds button').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === kind));
+  $('#srcpanel').hidden = classic;
+  document.querySelectorAll('.modebox').forEach(e => e.hidden = classic);
+  $('#leveltitle').textContent = classic ? 'Dizilim' : 'Seviye';
+  const pairs = LEVELS[lv].build().length / 2;
+  if (!classic) {
+    $('#sources').hidden = WEB; $('#webpick').hidden = !picking();
     $('#clearpick').hidden = !webFaces.length;
-    $('#status').textContent = webFaces.length
-      ? `${webFaces.length} fotoğraf hazır. Her oyunda içlerinden ${pairs} tanesi rastgele gelir${webFaces.length < pairs ? ', bazıları tekrar eder' : ''}.`
-      : `Bu seviye için ${pairs} fotoğraf lazım. Ne kadar çok seçersen o kadar sürpriz! İpucu: Fotoğraflar'da parmağını sürükleyerek tek hamlede çok fotoğraf seçebilirsin.`;
-  } else {
-    const partial = native.access() === 'partial';
-    $('#status').textContent = partial
-      ? '⚠️ Şu an sadece izin verdiğin fotoğraflar arasından seçebiliyorum.'
-      : `Her oyunda galerinden ${pairs} rastgele fotoğraf gelir, her biri 2 taşta.`;
+    $('#srctitle').textContent = WEB ? 'Fotoğrafları sen seç 🎲' : 'Fotoğraflar nereden gelsin? 🎲';
+    const partial = !WEB && source !== 'pick' && native.access() === 'partial';
     $('#widen').hidden = !partial;
+    $('#status').textContent = picking()
+      ? (webFaces.length
+        ? `${webFaces.length} fotoğraf hazır. Her oyunda içlerinden ${pairs} tanesi rastgele gelir${webFaces.length < pairs ? ', bazıları tekrar eder' : ''}.`
+        : `Bu seviye için ${pairs} fotoğraf lazım. Ne kadar çok seçersen o kadar sürpriz!${WEB ? ' İpucu: Fotoğraflar\'da parmağını sürükleyerek tek hamlede çok fotoğraf seçebilirsin.' : ''}`)
+      : partial
+        ? '⚠️ Şu an sadece izin verdiğin fotoğraflar arasından seçebiliyorum.'
+        : `Her oyunda galerinden ${pairs} rastgele fotoğraf gelir, her biri 2 taşta.`;
   }
-  document.querySelectorAll('#sources button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.cam === '1') === cameraOnly));
-  $('#levels').replaceChildren(...Object.entries(LEVELS).map(([key, L]) => {
+  document.querySelectorAll('#sources button').forEach(b => b.setAttribute('aria-pressed', b.dataset.src === source));
+  $('#levels').replaceChildren(...levelsOf(classic).map(([key, L]) => {
     const b = document.createElement('button'), s = document.createElement('small');
-    const best = load(`ani.best.${key}.${closed ? 1 : 0}`, 0);
+    const best = load(`ani.best.${key}.${!classic && closed ? 1 : 0}`, 0);
     s.textContent = best ? `rekor ${fmt(best)}` : `${L.build().length} taş`;
-    b.append(L.name, s); b.setAttribute('aria-pressed', key === level);
-    b.onclick = () => { level = key; save('ani.level', level); renderHome(); };
+    b.append(L.name, s); b.setAttribute('aria-pressed', key === lv);
+    b.onclick = () => { if (classic) { clevel = key; save('ani.clevel', key); } else { level = key; save('ani.level', key); } renderHome(); };
     return b;
   }));
   document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.closed === '1') === closed));
 }
 document.querySelectorAll('#modes button').forEach(b => b.onclick = () => { closed = b.dataset.closed === '1'; save('ani.closed', closed); renderHome(); });
-document.querySelectorAll('#sources button').forEach(b => b.onclick = () => { cameraOnly = b.dataset.cam === '1'; save('ani.cam', cameraOnly); renderHome(); });
+document.querySelectorAll('#sources button').forEach(b => b.onclick = () => { source = b.dataset.src; save('ani.src', source); renderHome(); });
+document.querySelectorAll('#kinds button').forEach(b => b.onclick = () => { kind = b.dataset.kind; save('ani.kind', kind); renderHome(); });
 $('#widen').onclick = () => native.askAgain();
 window.onAccess = () => { if (!game) renderHome(); };
 
@@ -329,38 +513,273 @@ $('#files').onchange = async e => {
     if (out) webFaces.push(out);
     progress.textContent = `${++n} / ${files.length} fotoğraf hazır`;
   }
+  keepPicked();
   $('#modal').hidden = true;
   renderHome();
 };
-$('#clearpick').onclick = () => { webFaces = []; renderHome(); };
+$('#clearpick').onclick = () => { webFaces = []; keepPicked(); renderHome(); };
 
-/* Ses */
-let ac;
-function beep(freq, dur = 0.09, delay = 0) {
-  if (muted) return;
-  try {
-    ac ||= new (window.AudioContext || window.webkitAudioContext)();
-    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
-    o.type = 'triangle'; o.frequency.value = freq;
-    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
-  } catch {}
+/* ===== Sesler: menü müziği, oyun müziği, taş ve tuş sesleri =====
+   Hepsi Web Audio ile anında sentezlenir: ses dosyası yok, lisans yok, tamamen çevrimdışı.
+   Uzak doğu havası: pentatonik dizi, guzheng benzeri çekme tel, bambu flüt, tapınak çanı, şarkı kâsesi. */
+const Snd = (() => {
+  const DEF = { menu: 60, game: 50, fx: 70, menuOn: true, gameOn: true, fxOn: true };
+  const saved = load('ani.snd', null);
+  const st = Object.assign({}, DEF, saved || {});
+  if (!saved && load('ani.muted', false)) st.fxOn = false; /* eski "sessiz" ayarı korunur */
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx = null, out, verb, fxBus, noise, want = 'menu';
+  const tracks = {};
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const curve = v => Math.pow(v / 100, 2);
+  const pick = a => a[rand(a.length)];
+
+  function impulse(sec, decay) {
+    const n = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, decay); }
+    return b;
+  }
+  function init() {
+    if (ctx || !AC) return ctx;
+    try { ctx = new AC(); } catch { return null; }
+    out = ctx.createDynamicsCompressor(); out.threshold.value = -14; out.ratio.value = 3; out.connect(ctx.destination);
+    verb = ctx.createConvolver(); verb.buffer = impulse(3.4, 2.4);
+    const wet = ctx.createGain(); wet.gain.value = 0.6; verb.connect(wet).connect(out);
+    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    fxBus = ctx.createGain(); fxBus.connect(out);
+    const fxSend = ctx.createGain(); fxSend.gain.value = 0.35; fxBus.connect(fxSend).connect(verb);
+    for (const name of ['menu', 'game']) {
+      const fade = ctx.createGain(), vol = ctx.createGain(), send = ctx.createGain();
+      fade.gain.value = 0; send.gain.value = name === 'game' ? 0.9 : 0.7;
+      fade.connect(vol); vol.connect(out); vol.connect(send).connect(verb);
+      tracks[name] = { fade, vol, active: false, nextAt: 0, step: 0, drone: [], mel: 4, busy: 0 };
+    }
+    apply();
+    setInterval(tick, 120);
+    return ctx;
+  }
+  const audible = name => st[name + 'On'] && st[name] > 0;
+  function apply() {
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    tracks.menu.vol.gain.setTargetAtTime(audible('menu') ? curve(st.menu) * 1.9 : 0, now, 0.08);
+    tracks.game.vol.gain.setTargetAtTime(audible('game') ? curve(st.game) * 2.4 : 0, now, 0.08);
+    fxBus.gain.setTargetAtTime(audible('fx') ? curve(st.fx) : 0, now, 0.03);
+  }
+
+  /* --- enstrümanlar --- */
+  function env(g, t, peak, attack, dur) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  }
+  function osc(type, f, t, end, dest, gain = 1) {
+    const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
+    let node = o;
+    if (gain !== 1) { const g = ctx.createGain(); g.gain.value = gain; o.connect(g); node = g; }
+    node.connect(dest); o.start(t); o.stop(end); return o;
+  }
+  /* guzheng benzeri çekme tel: hafif yukarıdan kayarak oturan perde, parlak başlayıp yumuşayan tını */
+  function pluck(dest, f, t, { dur = 2.4, peak = 0.14, bright = 3200 } = {}) {
+    const g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(bright, t); lp.frequency.setTargetAtTime(700, t + 0.02, dur / 4);
+    env(g, t, peak, 0.005, dur); lp.connect(g).connect(dest);
+    for (const [type, mul, amp] of [['triangle', 1, 1], ['sine', 2, 0.32], ['sine', 3.01, 0.12]]) {
+      const o = osc(type, f * mul * 1.012, t, t + dur + 0.05, lp, amp);
+      o.frequency.exponentialRampToValueAtTime(f * mul, t + 0.07);
+    }
+  }
+  /* bambu flüt: yumuşak giriş, nefes sesi, gecikmeli vibrato */
+  function flute(dest, f, t, dur, peak = 0.06) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + 0.28);
+    g.gain.setValueAtTime(peak, t + Math.max(0.3, dur - 0.5)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(dest);
+    const o = osc('sine', f, t, t + dur + 0.05, g), o2 = osc('sine', f * 2, t, t + dur + 0.05, g, 0.14);
+    const lfo = ctx.createOscillator(), depth = ctx.createGain();
+    lfo.frequency.value = 4.8; depth.gain.setValueAtTime(0, t); depth.gain.linearRampToValueAtTime(f * 0.007, t + 0.8);
+    lfo.connect(depth); depth.connect(o.frequency); depth.connect(o2.frequency); lfo.start(t); lfo.stop(t + dur + 0.05);
+    const s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), bg2 = ctx.createGain();
+    s.buffer = noise; s.loop = true; bp.type = 'bandpass'; bp.frequency.value = f * 1.5; bp.Q.value = 1.4;
+    bg2.gain.setValueAtTime(0.0001, t); bg2.gain.linearRampToValueAtTime(peak * 0.35, t + 0.12); bg2.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(bp).connect(bg2).connect(dest); s.start(t); s.stop(t + dur + 0.05);
+  }
+  /* tapınak çanı / şarkı kâsesi: uyumsuz kısmi sesler, uzun sönüm */
+  function bell(dest, f, t, { dur = 3.5, peak = 0.07, parts = [[1, 1, 1], [2.76, 0.45, 0.6], [5.4, 0.22, 0.35], [8.93, 0.1, 0.2]] } = {}) {
+    for (const [mul, amp, len] of parts) {
+      const g = ctx.createGain(); env(g, t, peak * amp, 0.004, dur * len); g.connect(dest);
+      osc('sine', f * mul, t, t + dur * len + 0.05, g);
+    }
+  }
+  const bowl = (dest, f, t, peak = 0.06) => bell(dest, f, t, { dur: 9, peak, parts: [[1, 1, 1], [1.006, 0.6, 1], [2.71, 0.35, 0.6], [5.2, 0.12, 0.3]] });
+  function mallet(dest, f, t, peak = 0.12, dur = 0.35) {
+    const g = ctx.createGain(); env(g, t, peak, 0.003, dur); g.connect(dest);
+    osc('sine', f, t, t + dur + 0.05, g); osc('sine', f * 3.9, t, t + dur * 0.3, g, 0.25);
+  }
+  function startDrone(tr, notes, amp) {
+    const t = ctx.currentTime, lp = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    lp.type = 'lowpass'; lp.frequency.value = 520; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + 4);
+    lfo.frequency.value = 0.07; lg.gain.value = amp * 0.4; lfo.connect(lg).connect(g.gain); lfo.start(t);
+    lp.connect(g).connect(tr.fade);
+    tr.drone = [lfo, ...notes.flatMap(m => [osc('sine', hz(m), t, t + 1e5, lp), osc('triangle', hz(m) * 1.003, t, t + 1e5, lp, 0.35)])];
+  }
+
+  /* --- "Bambu Bahçesi" (menü): Re pentatonik, 72 BPM, guzheng ezgisi + çan --- */
+  const MENU_SCALE = [62, 64, 66, 69, 71, 74, 76, 78, 81, 83, 86];
+  const MENU_ROOTS = [50, 47, 43, 45];
+  const RHYTHMS = [[1, 0, 1, 0, 1, 0, 0, 0], [1, 0, 0, 1, 0, 0, 1, 0], [1, 1, 1, 0, 1, 0, 0, 0], [1, 0, 0, 0, 1, 0, 1, 1], [0, 0, 1, 0, 1, 0, 1, 0]];
+  function menuStep(tr, s, t, e) {
+    const out = tr.fade, bar = Math.floor(s / 8), i = s % 8, phraseEnd = bar % 4 === 3;
+    if (i === 0) {
+      tr.rhythm = phraseEnd ? [1, 0, 0, 0, 0, 0, 0, 0] : pick(RHYTHMS);
+      const root = MENU_ROOTS[bar % 4];
+      pluck(out, hz(root), t, { dur: 3.6, peak: 0.12, bright: 1400 });
+      pluck(out, hz(root + 7), t + e * 4, { dur: 2.6, peak: 0.06, bright: 1400 });
+      if (bar % 4 === 0) bell(out, hz(86), t, { dur: 4, peak: 0.025 });
+    }
+    if (!tr.rhythm[i]) return;
+    tr.mel = Math.max(0, Math.min(MENU_SCALE.length - 1, tr.mel + pick([-2, -1, -1, 1, 1, 2, 0])));
+    if (phraseEnd) tr.mel = pick([0, 3, 5]);
+    const f = hz(MENU_SCALE[tr.mel]);
+    if (bar % 8 === 7 && i === 0) [0, 1, 2, 3].forEach(k => pluck(out, hz(MENU_SCALE[Math.max(0, tr.mel - 4 + k)]), t - e * 0.5 + k * 0.06, { dur: 1.2, peak: 0.06 }));
+    pluck(out, f, t, { dur: phraseEnd ? 3.8 : 2.4, peak: 0.13 });
+  }
+  /* --- "Sisli Tapınak" (oyun içi): La pentatonik, 56 BPM, bambu flüt, seyrek tel, şarkı kâsesi --- */
+  const GAME_SCALE = [64, 67, 69, 72, 74, 76, 79, 81];
+  const GAME_ROOTS = [45, 43, 48, 40];
+  function gameStep(tr, s, t, e) {
+    const out = tr.fade, bar = Math.floor(s / 8), i = s % 8;
+    if (s % 64 === 0) bowl(out, hz(57), t, 0.05);
+    if (i === 0 && bar % 2 === 0) pluck(out, hz(GAME_ROOTS[(bar / 2) % 4]), t, { dur: 4.5, peak: 0.08, bright: 900 });
+    if (s >= tr.busy && bar % 4 !== 3 && i % 2 === 0 && Math.random() < 0.5) {
+      tr.mel = Math.max(0, Math.min(GAME_SCALE.length - 1, tr.mel + pick([-2, -1, 1, 1, 2, -1])));
+      const len = pick([2, 3, 4, 4, 6]);
+      flute(out, hz(GAME_SCALE[tr.mel]), t, len * e * 1.05, 0.07);
+      tr.busy = s + len + (Math.random() < 0.4 ? 2 : 0);
+    } else if (i % 2 === 1 && Math.random() < 0.14) pluck(out, hz(pick([81, 84, 86, 88, 91])), t, { dur: 2.2, peak: 0.045 });
+  }
+  const SONGS = {
+    menu: { e: 60 / 72 / 2, step: menuStep, drone: [[38, 45], 0.05] },
+    game: { e: 60 / 56 / 2, step: gameStep, drone: [[33, 40, 45], 0.045] }
+  };
+  function tick() {
+    if (!ctx || ctx.state !== 'running') return;
+    const now = ctx.currentTime, tr = tracks[want], song = SONGS[want];
+    if (!tr || !tr.active) return;
+    if (tr.nextAt < now) tr.nextAt = now + 0.05;
+    while (tr.nextAt < now + 0.7) {
+      if (audible(want)) try { song.step(tr, tr.step, tr.nextAt, song.e); } catch {}
+      tr.nextAt += song.e; tr.step++;
+    }
+  }
+  function scene(name) {
+    want = name;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    for (const [n, tr] of Object.entries(tracks)) {
+      const on = n === name;
+      if (on && !tr.active) {
+        tr.active = true; tr.step = 0; tr.mel = 4; tr.busy = 0; tr.nextAt = now + 0.4;
+        tr.drone.forEach(o => { try { o.stop(now + 3); } catch {} });
+        startDrone(tr, ...SONGS[n].drone);
+        tr.fade.gain.cancelScheduledValues(now); tr.fade.gain.setTargetAtTime(1, now, 0.6);
+      } else if (!on && tr.active) {
+        tr.active = false;
+        tr.fade.gain.cancelScheduledValues(now); tr.fade.gain.setTargetAtTime(0, now, 0.5);
+        const old = tr.drone; tr.drone = [];
+        old.forEach(o => { try { o.stop(now + 3); } catch {} });
+      }
+    }
+  }
+
+  /* --- efektler --- */
+  const FX = [72, 74, 76, 79, 81, 84, 86, 88];
+  function fx(name) {
+    if (!ctx || !audible('fx') || ctx.state !== 'running') return;
+    const t = ctx.currentTime + 0.01, o = fxBus;
+    try {
+      switch (name) {
+        case 'click': mallet(o, hz(96), t, 0.045, 0.12); break;
+        case 'tap': mallet(o, hz(pick(FX)), t, 0.11, 0.4); break;
+        case 'match': { const k = rand(4); bell(o, hz(FX[k + 2]), t, { dur: 1.8, peak: 0.08 }); bell(o, hz(FX[k + 4]), t + 0.09, { dur: 2.2, peak: 0.07 }); break; }
+        case 'wrong': { const g = ctx.createGain(); env(g, t, 0.18, 0.004, 0.2); g.connect(o); const w = osc('sine', 150, t, t + 0.25, g); w.frequency.exponentialRampToValueAtTime(80, t + 0.18); break; }
+        case 'miss': mallet(o, hz(64), t, 0.1, 0.5); mallet(o, hz(57), t + 0.12, 0.09, 0.6); break;
+        case 'shuffle': [0, 1, 2, 3, 4, 5, 6].forEach(k => pluck(o, hz(FX[k]), t + k * 0.045, { dur: 1, peak: 0.07 })); break;
+        case 'undo': [3, 2, 1].forEach((k, j) => pluck(o, hz(FX[k]), t + j * 0.06, { dur: 0.8, peak: 0.07 })); break;
+        case 'hint': bell(o, hz(93), t, { dur: 2, peak: 0.05 }); bell(o, hz(100), t + 0.12, { dur: 2, peak: 0.04 }); break;
+        case 'start': bowl(o, hz(57), t, 0.08); bell(o, hz(81), t + 0.25, { dur: 2.5, peak: 0.04 }); break;
+        case 'win': FX.forEach((m, k) => pluck(o, hz(m), t + k * 0.11, { dur: 2, peak: 0.1 })); bowl(o, hz(45), t + 0.9, 0.1); break;
+        case 'lose': bowl(o, hz(52), t, 0.09); break;
+      }
+    } catch {}
+  }
+
+  function wake() {
+    if (!init()) return;
+    if (ctx.state !== 'running' && !document.hidden) ctx.resume().then(() => scene(want)).catch(() => {});
+    scene(want);
+  }
+  for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, wake, true);
+  document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
+  window.appPause = () => { if (ctx) ctx.suspend(); };
+  window.appResume = () => { if (ctx) ctx.resume(); };
+  /* Android'de dokunmadan da başlayabilir; web'de ilk dokunuşu bekler */
+  if (!WEB) wake();
+
+  function set(key, value) { st[key] = value; save('ani.snd', st); apply(); }
+  const allOff = () => !st.menuOn && !st.gameOn && !st.fxOn;
+  return { scene, fx, set, st, allOff, wake };
+})();
+
+/* Ses ayarları penceresi: ana menüde ⚙️, oyunda 🔊 düğmesiyle açılır */
+function soundSettings() {
+  const rows = [['menu', '🎵 Menü müziği'], ['game', '🏯 Oyun müziği'], ['fx', '🀄 Taş ve tuş sesleri']];
+  const allBtn = document.createElement('button'); allBtn.className = 'btn ghost';
+  const els = rows.map(([key, label]) => {
+    const row = document.createElement('div'); row.className = 'sndrow';
+    const id = `snd-${key}`;
+    const lab = document.createElement('label'); lab.htmlFor = id; lab.textContent = label;
+    const val = document.createElement('output'); lab.append(val);
+    const range = document.createElement('input'); range.type = 'range'; range.min = 0; range.max = 100; range.step = 5; range.id = id;
+    const mute = document.createElement('button');
+    const sync = () => {
+      const on = Snd.st[key + 'On'];
+      range.value = Snd.st[key]; range.disabled = !on;
+      val.textContent = on ? `%${Snd.st[key]}` : 'kapalı';
+      mute.textContent = on && Snd.st[key] > 0 ? '🔊' : '🔇';
+      mute.setAttribute('aria-pressed', !on); mute.setAttribute('aria-label', `${label.slice(3)} ${on ? 'sustur' : 'aç'}`);
+    };
+    range.oninput = () => { Snd.set(key, +range.value); sync(); syncAll(); };
+    range.onchange = () => { if (key === 'fx') Snd.fx('tap'); };
+    mute.onclick = () => { Snd.set(key + 'On', !Snd.st[key + 'On']); sync(); syncAll(); if (key === 'fx') Snd.fx('tap'); };
+    row.append(lab, mute, range); row.sync = sync; sync();
+    return row;
+  });
+  const syncAll = () => { allBtn.textContent = Snd.allOff() ? '🔊 Hepsini aç' : '🔇 Hepsini sustur'; $('#mute').textContent = Snd.allOff() ? '🔇' : '🔊'; };
+  allBtn.onclick = () => { const on = Snd.allOff(); for (const [k] of rows) Snd.set(k + 'On', on); els.forEach(r => r.sync()); syncAll(); };
+  syncAll();
+  modal('Ses ayarları 🎐', [...els, allBtn, para('Müzikler uzak doğu ezgili, sakin ve tamamen çevrimdışı. Ayarların saklanır.', 'mini')], [['Tamam', () => {}, true]]);
 }
+addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.classList.contains('tile')) Snd.fx('click'); });
 
 /* Oyun */
 const fmt = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const alive = () => game.tiles.filter(t => !t.gone);
+/* eşleşme anahtarı: fotoğrafta resmin kendisi, klasikte taş çeşidi (çiçekler ve mevsimler kendi aralarında) */
+const key = s => game.classic ? classicKey(s) : s;
 function pairsAvailable() {
   const a = alive(), counts = {};
-  for (const t of a) if (isFree(t, a)) counts[t.s] = (counts[t.s] || 0) + 1;
+  for (const t of a) if (isFree(t, a)) counts[key(t.s)] = (counts[key(t.s)] || 0) + 1;
   return Object.values(counts).reduce((n, c) => n + Math.floor(c / 2), 0);
 }
 
 /* Fotoğrafları toplar, sonra next(faces) çağrılır. Android'de galeriden rastgele, web'de seçilenlerden. */
 let request = null, sequence = 0;
 function gather(next) {
+  if (isClassic()) return next(null);
   const pairs = LEVELS[level].build().length / 2;
-  if (WEB) {
+  if (picking()) {
     if (!webFaces.length) return modal('Önce fotoğraf seç 🖼️', [para(`Bu seviye için ${pairs} fotoğraf lazım. "Fotoğraf seç" düğmesine dokun.`)],
       [['Örnek taşlarla oyna', () => next(samples()), true], ['Tamam', home]]);
     return next(shuffled(webFaces).slice(0, pairs));
@@ -368,7 +787,7 @@ function gather(next) {
   request = { id: ++sequence, pairs, faces: [], next };
   const progress = para('Galeri karıştırılıyor…'); progress.id = 'progress';
   modal('Bakalım ne çıkacak 👀', [progress], [['Vazgeç', cancelRequest]]);
-  native.pick(request.id, pairs, cameraOnly);
+  native.pick(request.id, pairs, cameraOnly());
 }
 function cancelRequest() { request = null; native && native.cancel(); home(); }
 window.onPhoto = (id, url) => {
@@ -383,7 +802,7 @@ window.onPhotosDone = (id, status) => {
   const demo = () => next(samples());
   if (status === 'denied') modal('İzin gerekli 🙃', [para('Galeriden fotoğraf çekebilmem için fotoğraf izni lazım.')],
     [['Ayarları aç', () => { native.openSettings(); home(); }, true], ['Örnek taşlarla oyna', demo], ['Ana ekran', home]]);
-  else if (!faces.length) modal('Fotoğraf bulamadım 📭', [para(cameraOnly ? 'Kamera albümü boş görünüyor. "Tüm galeri" seçeneğini dene.' : 'Galeride açabildiğim bir fotoğraf yok.')],
+  else if (!faces.length) modal('Fotoğraf bulamadım 📭', [para(cameraOnly() ? 'Kamera albümü boş görünüyor. "Tüm galeri" seçeneğini dene.' : 'Galeride açabildiğim bir fotoğraf yok.')],
     [['Örnek taşlarla oyna', demo, true], ['Ana ekran', home]]);
   else if (status === 'partial' && faces.length < pairs) modal('Yarım izin 🤏', [para(`Sadece ${faces.length} fotoğrafa erişebildim, bazıları tekrar edecek.`)],
     [['Bunlarla oyna', () => next(faces), true], ['İzni genişlet', () => { home(); native.askAgain(); }], ['Ana ekran', home]]);
@@ -394,17 +813,22 @@ function start() { gather(begin); }
 /* Tahta: taş i'nin resmi syms[i]. Düelloda iki telefonda aynı tahta kurulur. */
 function makeBoard(lv, source) {
   const pos = LEVELS[lv].build();
+  if (LEVELS[lv].classic) {
+    const map = deal(pos, classicPairs(pos.length / 2));
+    return { faces: classicFaces(), syms: pos.map(p => map.get(p)) };
+  }
   const faces = shuffled(source).slice(0, pos.length / 2);
   const map = deal(pos, Array.from({ length: pos.length / 2 }, (_, i) => i % faces.length));
   return { faces, syms: pos.map(p => map.get(p)) };
 }
 function begin(source) {
-  const b = makeBoard(level, source);
-  play(level, closed, b.faces, b.syms, null);
+  const lv = curLevel(), b = makeBoard(lv, source);
+  play(lv, !isClassic() && closed, b.faces, b.syms, null);
 }
 function play(lv, cl, faces, syms, duel) {
   const pos = LEVELS[lv].build();
-  game = { level: lv, closed: cl, faces, tiles: pos.map((p, i) => ({ x: p.x, y: p.y, z: p.z, s: syms[i], gone: false })), hist: [], elapsed: 0, started: !!duel, over: false, duel };
+  const classic = !!LEVELS[lv].classic;
+  game = { level: lv, classic, closed: classic ? false : cl, faces, tiles: pos.map((p, i) => ({ x: p.x, y: p.y, z: p.z, s: syms[i], gone: false })), hist: [], elapsed: 0, started: !!duel, over: false, duel };
   mount();
 }
 const clearConfetti = () => document.querySelectorAll('.confetti').forEach(c => c.remove());
@@ -413,8 +837,10 @@ function mount() {
   Object.assign(game, { sel: null, peek: null, busy: false });
   $('#home').hidden = true; $('#game').hidden = false; $('#modal').hidden = true;
   $('#game').classList.toggle('duel', !!game.duel);
+  $('#game').classList.toggle('classic', !!game.classic);
+  Snd.scene('game');
   $('#rivalbox').hidden = !game.duel;
-  $('#mute').textContent = muted ? '🔇' : '🔊';
+  $('#mute').textContent = Snd.allOff() ? '🔇' : '🔊';
   $('#board').replaceChildren(...game.tiles.map((t, i) => {
     const el = document.createElement('button'), f = document.createElement('span');
     el.className = 'tile'; el.dataset.i = i; f.className = 'face'; f.style.backgroundImage = bg(game.faces[t.s]);
@@ -427,8 +853,9 @@ function layout() {
   if (!game || $('#game').hidden) return;
   const W = $('#wrap').clientWidth, H = $('#wrap').clientHeight;
   const maxX = Math.max(...game.tiles.map(t => t.x)) + 2, maxY = Math.max(...game.tiles.map(t => t.y)) + 2;
-  const u = Math.min((W - 20) / maxX, (H - 24) / (maxY * RATIO), 46);
-  const v = u * RATIO, d = Math.max(3, Math.round(u * 0.2)), w = u * 2, h = v * 2;
+  const ratio = game.classic ? CLASSIC_RATIO : RATIO;
+  const u = Math.min((W - 20) / maxX, (H - 24) / (maxY * ratio), 46);
+  const v = u * ratio, d = Math.max(3, Math.round(u * 0.2)), w = u * 2, h = v * 2;
   const board = $('#board');
   board.style.width = `${maxX * u}px`; board.style.height = `${maxY * v}px`;
   board.style.left = `${(W - maxX * u) / 2}px`; board.style.top = `${(H - maxY * v) / 2}px`;
@@ -449,7 +876,7 @@ function update() {
     t.el.classList.toggle('sel', t === game.sel);
     t.el.classList.toggle('peek', t === game.peek);
     t.el.classList.toggle('down', game.closed && !shown && !t.gone);
-    t.el.setAttribute('aria-label', game.closed && !shown ? 'Kapalı taş' : `Taş, resim ${t.s + 1}`);
+    t.el.setAttribute('aria-label', game.closed && !shown ? 'Kapalı taş' : game.classic ? `Taş ${t.s + 1}` : `Taş, resim ${t.s + 1}`);
   }
   const lupa = $('#lupa'), show = game.peek || game.sel;
   lupa.classList.toggle('full', !!show);
@@ -467,18 +894,18 @@ let longFired = false;
 function tap(t) {
   if (longFired) { longFired = false; return; }
   if (!game || game.busy || game.over || t.gone) return;
-  if (!isFree(t, alive())) { shake(t.el); beep(150, 0.12); return; }
+  if (!isFree(t, alive())) { shake(t.el); Snd.fx('wrong'); return; }
   game.started = true;
   const a = game.sel;
   if (a === t) { if (!game.closed) { game.sel = null; update(); } return; }
-  if (!a) { game.sel = t; beep(520); update(); return; }
-  if (a.s === t.s) {
+  if (!a) { game.sel = t; Snd.fx('tap'); update(); return; }
+  if (key(a.s) === key(t.s)) {
     a.gone = t.gone = true; game.hist.push([game.tiles.indexOf(a), game.tiles.indexOf(t)]); game.sel = null;
-    beep(660); beep(990, 0.14, 0.08); update(); duelPush(); checkEnd();
+    Snd.fx('match'); update(); duelPush(); checkEnd();
   } else if (game.closed) {
     const g = game; g.peek = t; g.busy = true; update();
-    setTimeout(() => { if (g !== game) return; g.sel = g.peek = null; g.busy = false; beep(220); update(); }, 1000);
-  } else { game.sel = t; beep(330); update(); }
+    setTimeout(() => { if (g !== game) return; g.sel = g.peek = null; g.busy = false; Snd.fx('miss'); update(); }, 1000);
+  } else { game.sel = t; Snd.fx('tap'); update(); }
 }
 
 function modal(title, nodes, actions) {
@@ -505,7 +932,8 @@ function checkEnd() {
 }
 function collage() {
   const col = document.createElement('div'); col.className = 'collage';
-  col.append(...game.faces.map(u => { const i = document.createElement('i'); i.style.backgroundImage = bg(u); return i; }));
+  const used = [...new Set(game.tiles.map(t => t.s))].sort((a, b) => a - b).map(s => game.faces[s]);
+  col.append(...used.slice(0, 42).map(u => { const i = document.createElement('i'); i.style.backgroundImage = bg(u); if (game.classic) { i.style.backgroundSize = '100% 100%'; i.style.aspectRatio = '1/1.3'; } return i; }));
   return col;
 }
 function confetti() {
@@ -521,8 +949,8 @@ function win() {
   const key = `ani.best.${game.level}.${game.closed ? 1 : 0}`, best = load(key, 0);
   const record = !best || game.elapsed < best;
   if (record) save(key, game.elapsed);
-  [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.2, i * 0.12));
-  modal('Tahta tertemiz! 🎉', [para(`${LEVELS[game.level].name} seviye, ${fmt(game.elapsed)}${record ? ' (yeni rekor 🏆)' : ''}`), collage()],
+  Snd.fx('win');
+  modal('Tahta tertemiz! 🎉', [para(`${LEVELS[game.level].name}${game.classic ? ' dizilimi' : ' seviye'}, ${fmt(game.elapsed)}${record ? ' (yeni rekor 🏆)' : ''}`), collage()],
     [['Bir daha oyna', start, true], ['Ana ekran', home]]);
   confetti();
 }
@@ -531,9 +959,9 @@ function home() { duelStop(); game = null; $('#game').hidden = true; $('#modal')
 
 function reshuffle() {
   if (!game || game.busy || game.over) return;
-  const a = alive(), counts = {};
-  for (const t of a) counts[t.s] = (counts[t.s] || 0) + 1;
-  const syms = Object.entries(counts).flatMap(([s, c]) => Array(c / 2).fill(+s));
+  const a = alive(), groups = {};
+  for (const t of a) (groups[key(t.s)] ||= []).push(t.s);
+  const syms = Object.values(groups).flatMap(list => { list = shuffled(list); const out = []; for (let i = 0; i + 1 < list.length; i += 2) out.push([list[i], list[i + 1]]); return out; });
   let map = deal(a, syms);
   if (!map) {
     /* kalan şekil çözülemiyorsa (ör. üst üste iki taş) taşları tek sıraya yayar */
@@ -544,19 +972,20 @@ function reshuffle() {
     map = deal(a, syms);
   }
   for (const t of a) { t.s = map.get(t); t.el.firstChild.style.backgroundImage = bg(game.faces[t.s]); }
-  game.sel = null; beep(400); beep(600, 0.1, 0.07); layout(); update();
+  game.sel = null; Snd.fx('shuffle'); layout(); update();
 }
 function undo() {
   if (!game || game.busy || !game.hist.length) return;
   for (const i of game.hist.pop()) game.tiles[i].gone = false;
-  game.sel = null; beep(280); update(); duelPush();
+  game.sel = null; Snd.fx('undo'); update(); duelPush();
 }
 function hint() {
   if (!game || game.busy || game.over) return;
   const a = alive(), seen = {};
   for (const t of a.filter(t => isFree(t, a))) {
-    if (seen[t.s]) {
-      for (const x of [seen[t.s], t]) { x.el.classList.remove('hint'); void x.el.offsetWidth; x.el.classList.add('hint'); setTimeout(() => x.el.classList.remove('hint'), 2300); }
+    if (seen[key(t.s)]) {
+      Snd.fx('hint');
+      for (const x of [seen[key(t.s)], t]) { x.el.classList.remove('hint'); void x.el.offsetWidth; x.el.classList.add('hint'); setTimeout(() => x.el.classList.remove('hint'), 2300); }
       game.started = true;
       if (game.duel) {
         /* düelloda süre değil hız önemli: ipucu 5 sn eli bağlar */
@@ -565,7 +994,7 @@ function hint() {
       } else { game.elapsed += 10000; update(); } /* ipucu 10 sn ceza */
       return;
     }
-    seen[t.s] = t;
+    seen[key(t.s)] = t;
   }
 }
 
@@ -578,7 +1007,7 @@ $('#wrap').addEventListener('pointerdown', e => {
   const t = game.tiles[el.dataset.i];
   if (game.closed && t !== game.sel) return;
   press = { x: e.clientX, y: e.clientY };
-  pressTimer = setTimeout(() => { longFired = true; $('#zoom div').style.backgroundImage = bg(game.faces[t.s]); $('#zoom').hidden = false; }, 380);
+  pressTimer = setTimeout(() => { longFired = true; $('#zoom div').style.cssText = game.classic ? 'aspect-ratio:1/1.3;background-size:100% 100%;width:min(64vw,280px)' : ''; $('#zoom div').style.backgroundImage = bg(game.faces[t.s]); $('#zoom').hidden = false; }, 380);
 });
 const endPress = () => { clearTimeout(pressTimer); $('#zoom').hidden = true; };
 addEventListener('pointerup', endPress);
@@ -593,7 +1022,8 @@ $('#back').onclick = () => {
   if (game.over || !game.started) return home();
   modal('Oyundan çıkılsın mı?', [para('Bu tahtadaki ilerleme silinir.')], [['Oyuna dön', () => {}, true], ['Çık', home]]);
 };
-$('#mute').onclick = () => { muted = !muted; save('ani.muted', muted); $('#mute').textContent = muted ? '🔇' : '🔊'; };
+$('#mute').onclick = soundSettings;
+$('#gear').onclick = soundSettings;
 $('#hint').onclick = hint;
 $('#shuffle').onclick = reshuffle;
 $('#undo').onclick = undo;
@@ -662,8 +1092,8 @@ function duelError(e) {
   modal('İnternet gerekiyor 📡', [para('Online düello için internet bağlantısı gerekiyor. Bağlantını kontrol edip tekrar dene. Tek başına oyun internetsiz de oynanır ✈️'), para(`Teknik not: ${e.message}`, 'mini')],
     [['Tekrar dene', () => netCheck(duelMenu), true], ['Tek başına oyna', () => { home(); $('#start').click(); }], ['Ana ekran', home]]);
 }
-const srcLabel = () => WEB ? 'seçtiğin fotoğraflar' : cameraOnly ? 'sadece kamera' : 'tüm galeri';
-const roomLabel = (lv, cl) => `${LEVELS[lv].name} · ${cl ? 'kapalı taşlar' : 'açık taşlar'}`;
+const srcLabel = () => isClassic() ? 'klasik mahjong taşları' : picking() ? 'seçtiğin fotoğraflar' : cameraOnly() ? 'sadece kamera' : 'tüm galeri';
+const roomLabel = (lv, cl) => LEVELS[lv].classic ? `🀄 Klasik · ${LEVELS[lv].name}` : `${LEVELS[lv].name} · ${cl ? 'kapalı taşlar' : 'açık taşlar'}`;
 const myName = () => load('ani.name', '') || (WEB ? 'iPhone' : 'Android');
 
 function duelMenu() {
@@ -671,23 +1101,24 @@ function duelMenu() {
   const name = field('Adın', load('ani.name', ''));
   name.maxLength = 14;
   const keep = () => save('ani.name', name.value.trim().slice(0, 14));
-  modal('🌐 Online düello', [para('Aynı tahta, aynı fotoğraflar. Önce bitiren kazanır!'), name,
-    para(`Oda kurarsan: ${roomLabel(level, closed)} · ${srcLabel()}. (Ana ekrandan değiştirebilirsin.)`, 'mini')],
+  modal('🌐 Online düello', [para(isClassic() ? 'Aynı tahta, aynı taşlar. Önce bitiren kazanır!' : 'Aynı tahta, aynı fotoğraflar. Önce bitiren kazanır!'), name,
+    para(`Oda kurarsan: ${roomLabel(curLevel(), closed)} · ${srcLabel()}. (Ana ekrandan değiştirebilirsin.)`, 'mini')],
     [['Oda kur', () => { keep(); duelHost(); }, true], ['Koda katıl', () => { keep(); duelJoinAsk(); }], ['Vazgeç', home]]);
 }
-const me = () => ({ name: myName(), rest: LEVELS[level].build().length, done: false, quit: false, hb: 0 });
+const me = () => ({ name: myName(), rest: LEVELS[curLevel()].build().length, done: false, quit: false, hb: 0 });
 
 function duelHost() {
   duelStop();
-  const seq = duelSeq, lv = level, cl = closed;
+  const seq = duelSeq, lv = curLevel(), cl = !isClassic() && closed, classic = isClassic();
   gather(async source => {
     if (seq !== duelSeq) return;
     const progress = para('Fotoğraflar paketleniyor…');
     modal('Oda hazırlanıyor 🎪', [spinner(), progress], [['Vazgeç', home]]);
     try {
       const b = makeBoard(lv, source);
+      /* klasikte resim gönderilmez, iki telefon taşları kendisi çizer */
       const faces = [];
-      for (const f of b.faces) faces.push(await squash(f, 200, 0.72) || f);
+      if (!classic) for (const f of b.faces) faces.push(await squash(f, 200, 0.72) || f);
       if (seq !== duelSeq) return;
       progress.textContent = 'Oda açılıyor…';
       let code = '';
@@ -696,7 +1127,7 @@ function duelHost() {
         if (!old || Date.now() - old > 3 * 3600e3) code = k;
       }
       if (!code) throw new Error('boş kod bulunamadı');
-      const room = { app: 'ani', level: lv, closed: cl, faces, syms: b.syms };
+      const room = classic ? { app: 'ani', level: lv, closed: false, classic: true, syms: b.syms } : { app: 'ani', level: lv, closed: cl, faces, syms: b.syms };
       await db('PUT', roomPath(code), { ...room, state: 'wait', created: NOW, h: { ...me(), rest: b.syms.length } });
       if (seq !== duelSeq) { db('DELETE', roomPath(code)).catch(() => {}); return; }
       duelWaiting = code;
@@ -708,7 +1139,7 @@ function duelHost() {
           if (!g || seq !== duelSeq || duelWaiting !== code) return;
           duelWaiting = null; clearInterval(duelLoop);
           await db('PATCH', roomPath(code), { state: 'go' });
-          duelBegin(code, 'h', room);
+          duelBegin(code, 'h', classic ? { ...room, faces: b.faces } : room);
         } catch {}
       }, 1200);
     } catch (e) { if (seq === duelSeq) duelError(e); }
@@ -731,7 +1162,11 @@ async function duelJoin(code) {
     const room = await db('GET', roomPath(code));
     if (seq !== duelSeq) return;
     const okFace = f => typeof f === 'string' && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(f);
-    if (room && (!Array.isArray(room.faces) || !room.faces.every(okFace) || !Array.isArray(room.syms) || !LEVELS[room.level])) room.app = '';
+    if (room && room.classic) {
+      const okSym = n => Number.isInteger(n) && n >= 0 && n < 42;
+      if (!LEVELS[room.level]?.classic || !Array.isArray(room.syms) || room.syms.length !== LEVELS[room.level].build().length || !room.syms.every(okSym)) room.app = '';
+      else room.faces = classicFaces();
+    } else if (room && (!Array.isArray(room.faces) || !room.faces.every(okFace) || !Array.isArray(room.syms) || !LEVELS[room.level] || LEVELS[room.level].classic)) room.app = '';
     if (!room || room.app !== 'ani' || !room.faces) return modal('Oda yok 🤷', [para(`${code} kodlu bir oda bulunamadı. Kodu kontrol et.`)], [['Tekrar dene', duelJoinAsk, true], ['Ana ekran', home]]);
     if (room.g || room.state !== 'wait') return modal('Oda dolu 🙅', [para('Bu odada oyun zaten başlamış.')], [['Başka kod', duelJoinAsk, true], ['Ana ekran', home]]);
     await db('PUT', `${roomPath(code)}/g`, { ...me(), rest: room.syms.length });
@@ -749,7 +1184,6 @@ function duelBegin(code, role, room) {
   $('#modal').hidden = true;
   play(room.level, !!room.closed, room.faces, room.syms, duel);
   $('#rival').textContent = room.syms.length; $('#rivalname').textContent = 'rakip';
-  [440, 660].forEach((f, i) => beep(f, 0.15, i * 0.15));
   let tick = 0;
   duelLoop = setInterval(async () => {
     const g = game;
@@ -800,7 +1234,7 @@ function duelResult(g, title, text, won) {
   clearInterval(duelLoop); duelLoop = 0;
   /* fotoğraflar sunucuda kalmasın: biraz bekleyip odayı sil (rakip sonucu görebilsin) */
   setTimeout(() => db('DELETE', roomPath(d.code)).catch(() => {}), won ? 8000 : 2000);
-  if (won) [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.2, i * 0.12)); else beep(220, 0.3);
+  Snd.fx(won ? 'win' : 'lose');
   modal(title, [para(`${text}`), para(`Süren: ${fmt(g.elapsed)} · ${roomLabel(g.level, g.closed)}`, 'mini'), collage()],
     [['Rövanş (yeni oda)', duelMenu, true], ['Ana ekran', home]]);
   if (won) confetti();
