@@ -1032,7 +1032,9 @@ function songRows(g) {
     row.append(listen, info, link); return row;
   });
 }
+const GAME_URL = 'https://always-mu.github.io/ani-taslari-birlikte/cift-nagme/';
 function shareButton(text) {
+  text = text + '\n' + GAME_URL;
   const b = make('button', 'btn duel', tx('📤 Paylaş'));
   b.onclick = () => {
     if (native && native.share) native.share(text);
