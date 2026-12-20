@@ -1,7 +1,7 @@
-# Anı Taşları Birlikte 💞
+# Anı Taşları 🀄
 
 Fotoğraflarınla mahjong. iPhone için web sürümü: Safari'de aç, Paylaş → Ana Ekrana Ekle.
-Android sürümüyle aynı odada (4 haneli kod) birlikte oynanır.
+Tek başına oyun internetsiz oynanır; 🌐 Online düello internet ister ve Android sürümüyle aynı odada (4 haneli kod) oynanır.
 
 # Çift Nağme 🎶
 
